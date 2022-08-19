@@ -34,7 +34,7 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    testImplementation 'junit:junit:4.12'
+    testImplementation 'junit:junit:4.13.2'
     // Our themes inherit from AppCompat. Match the host without requiring Jetifier.
     if (project.findProperty('android.useAndroidX')?.toString()?.toBoolean()) {
         // Keep a low minimum for older AndroidX apps. React Native can select a newer version.
