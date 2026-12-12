@@ -1,0 +1,50 @@
+name: Published package on Fabric
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/modern-examples.yml'
+      - 'examples/**'
+      - 'tests/modern-examples/**'
+      - 'tests/android-release/**'
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    strategy:
+      fail-fast: false
+      matrix:
+        react-native: ['0.81.0', '0.89.0']
+        os: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Generate the example and install the published npm package
+        env:
+          RN_VERSION: ${{ matrix.react-native }}
+        run: |
+          node examples/create.mjs "$RUNNER_TEMP/app" "$RN_VERSION"
+          cd "$RUNNER_TEMP/app"
+          npm install --ignore-scripts --no-fund --no-audit
+          npm ls react-native react-native-splash-screen --depth=0
+      - name: Start a clean Android 15 emulator
+        if: runner.os == 'Linux'
+        run: bash tests/android-release/emulator.sh
+      - name: Test Android release startup, taps, resume and recreation
+        if: runner.os == 'Linux'
+        run: |
+          trap 'timeout 10 adb -e logcat -d -s AndroidRuntime:E ReactNativeJS:V' ERR
+          bash tests/modern-examples/android.sh
+          python3 tests/android-release/smoke.py
+      - name: Test the Swift launch overlay on an iOS simulator
+        if: runner.os == 'macOS'
+        run: bash tests/modern-examples/ios.sh
