@@ -62,7 +62,7 @@ for (const name of Object.keys(pkg.devDependencies)) {
 }
 // RN 0.89 uses AGP 9, which rejects 3.3.1's old default ProGuard file.
 // Keep the 0.81 control on the public package for a distinct baseline.
-let library = '3.3.1';
+let library = '3.3.2';
 if (version === '0.89.0') {
   const args = ['pack', '--json', '--ignore-scripts', '--pack-destination', dest];
   const options = {cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8'};

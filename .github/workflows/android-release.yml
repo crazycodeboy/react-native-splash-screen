@@ -10,6 +10,7 @@ on:
       - 'index.js'
       - 'package.json'
       - 'tests/android-release/**'
+      - 'tests/android/**'
   pull_request:
     paths: *android_paths
 
@@ -41,3 +42,7 @@ jobs:
           adb -e shell wm dismiss-keyguard
           adb -e install "$RUNNER_TEMP/app/android/app/build/outputs/apk/release/app-release.apk"
           python3 tests/android-release/smoke.py
+      - name: Test window ownership and rejected tokens on API 28 and 35
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          bash "$RUNNER_TEMP/app/android/gradlew" -p tests/android test --max-workers=2 --no-daemon
