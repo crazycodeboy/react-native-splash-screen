@@ -7,24 +7,23 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const swift = ['SceneDelegate', 'AppDelegate'].map(name => 'ios/HelloWorld/' + name + '.swift').find(existsSync);
-const source = readFileSync(swift, 'utf8');
-// The 0.89 checkout starts React in SceneDelegate. On a separate cold
-// launch, call the legacy entry point before React or JS can hide it.
+let source = readFileSync(swift, 'utf8');
+// On a separate cold launch, enter the legacy method immediately before
+// creating the React factory. No JS instance can end the wait early.
 if (process.env.RN_VERSION === '0.89.0') {
-  const app = 'ios/HelloWorld/AppDelegate.swift';
-  const delegate = readFileSync(app, 'utf8');
-  const marker = '    true\n';
-  assert(delegate.includes(marker));
-  writeFileSync(app, delegate.replace(marker, `    if ProcessInfo.processInfo.arguments.contains("--test-legacy-wait") {
+  const marker = '    dependencyProvider = RCTAppDependencyProvider()';
+  assert(source.includes(marker));
+  source = source.replace(marker, `
+    let testDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    if FileManager.default.fileExists(atPath: testDir.appendingPathComponent("rnss-wait").path) {
+      let result = testDir.appendingPathComponent("rnss-elapsed")
+      try! Data("entered".utf8).write(to: result, options: .atomic)
       let start = ProcessInfo.processInfo.systemUptime
       RNSplashScreen.show()
       let elapsed = ProcessInfo.processInfo.systemUptime - start
-      precondition(elapsed >= 1.9 && elapsed < 5)
-      let flag = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-legacy-returned")
-      try! Data("ok".utf8).write(to: flag, options: .atomic)
+      try! Data(String(elapsed).utf8).write(to: result, options: .atomic)
     }
-    return true
-`));
+${marker}`);
 }
 const call = 'RNSplashScreen.showSplash("LaunchScreen", inRootView: window)';
 assert(source.includes(call));
@@ -72,15 +71,26 @@ for attempt in {1..30}; do
     echo "Release app launched, splash attached and removed on Fabric"
     if [[ "$RN_VERSION" == "0.89.0" ]]; then
       xcrun simctl terminate "$udid" "$bundle"
-      xcrun simctl launch "$udid" "$bundle" --test-legacy-wait
-      for retry in {1..15}; do
-        if [[ -f "$container/tmp/rnss-legacy-returned" ]]; then
-          echo "Legacy launch returned before JS started"
+      mkdir -p "$container/Documents"
+      touch "$container/Documents/rnss-wait"
+      result="$container/Documents/rnss-elapsed"
+      xcrun simctl launch "$udid" "$bundle"
+      for retry in {1..30}; do
+        if [[ -f "$result" && "$(cat "$result")" != entered ]]; then
+          node -e '
+            const elapsed = Number(process.argv[1]);
+            console.log("Legacy launch returned before JS started after", elapsed, "seconds");
+            require("node:assert/strict")(elapsed >= 1.9 && elapsed < 5);
+          ' "$(cat "$result")"
           exit 0
         fi
         sleep 1
       done
-      echo "Legacy launch did not return within the test window" >&2
+      if [[ -f "$result" ]]; then
+        echo "Legacy test entered show but recorded no return" >&2
+      else
+        echo "The second launch never reached the legacy test" >&2
+      fi
       exit 1
     fi
     exit 0
