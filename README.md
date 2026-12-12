@@ -5,15 +5,23 @@
 
 Keep the launch screen visible on Android and iOS until your React Native app has a screen to show.
 
-[中文说明](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Android build errors](#android-build-fails-after-a-react-native-upgrade) · [Installation](#installation) · [Usage](#usage) · [Testing](#testing) · [Troubleshooting](#troubleshooting)
+[中文说明](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Compatibility](#compatibility) · [iOS Swift](#swift-setup) · [Android build errors](#android-build-fails-after-a-react-native-upgrade) · [Installation](#installation) · [Usage](#usage) · [Testing](#testing) · [Troubleshooting](#troubleshooting)
 
 ## Android splash screen stuck after hide()?
 
-If you use 3.3.0, check both `MainActivity` and your JavaScript entry point. Calling `show()` in both places can open two dialogs. A single `hide()` closes only the last one.
+**[3.3.1](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1) fixes an Android splash that still blocks taps after two calls to `show()`.** It also fixes this library’s legacy Support Library dependency in AndroidX apps and declares the namespace required by AGP 8.
 
-1. Keep one native `SplashScreen.show(this)` in `onCreate`, before `super.onCreate(...)`.
-2. Remove any second `SplashScreen.show()` from JavaScript. Call `SplashScreen.hide()` when the first screen or a fallback is ready.
-3. Cold-start a release build, then background and resume it. Check that the first screen responds to a tap.
+Using AGP 9? Check the [build workaround](#android-build-fails-after-a-react-native-upgrade) before installing 3.3.1.
+
+```sh
+npm install react-native-splash-screen@3.3.1
+```
+
+1. If you use `patch-package`, remove only the changes covered by this release. Rebuild the native Android app.
+2. Cold-start a release build and tap a button on the first screen. Send the app to the background, return and tap again.
+3. Staying on 3.3.0? Keep one `SplashScreen.show(this)` before `super.onCreate(...)` in `MainActivity.onCreate`. Remove the extra JS `show()`. Call `SplashScreen.hide()` once the first screen or a fallback is ready.
+
+[Case study · Why a rendered screen ignored taps](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md)
 
 If you see two **successive** splash screens on Android 12+, check the [system splash screen and launch theme](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate). A second call to `hide()` cannot change the system launch screen.
 
@@ -21,7 +29,15 @@ If this helped, [star the repository](https://github.com/crazycodeboy/react-nati
 
 ## Compatibility
 
-These instructions cover existing 3.x integrations. The [Android release test](#android-release-test) installs the package from the checkout in a React Native 0.75.4 app. The older `examples/` app uses React Native 0.62.3 and locks this library to 3.2.0. Check the [release history](https://github.com/crazycodeboy/react-native-splash-screen/releases) for what is on npm.
+These are release-build observations for specific configurations. The Android checks exercise touch input. The iOS check verifies that a temporary view is attached and removed.
+
+| Environment | Library source | Result |
+| --- | --- | --- |
+| RN 0.75.4 · Android 15 legacy | Checkout archive | [Cold launch, tap, resume and Activity recreation passed](#android-release-test) |
+| RN 0.81.0 · Android 15 Fabric | npm 3.3.1 | [A tap reached the app after two shows and one hide](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615695) |
+| RN 0.89.0 · iOS 26.4.1 Fabric | npm 3.3.1 | [Swift SceneDelegate attached the view and JS removed it](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615682) |
+| RN 0.89.0 · Android AGP 9.2.1 | npm 3.3.1 | [Build fails on the old default ProGuard file](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663). See [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682). |
+| RN 0.89.0 · Android 15 Fabric | [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) checkout archive | [Build, tap, resume and recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614932) |
 
 ### Android build fails after a React Native upgrade
 
@@ -29,6 +45,7 @@ These instructions cover existing 3.x integrations. The [Android release test](#
 | --- | --- |
 | `Duplicate class android.support.v4…` in `support-compat` and `androidx.core` | Run the command below to find which dependency pulls in the old Support Library. |
 | `Namespace not specified` for `:react-native-splash-screen` | Check the library's `android/build.gradle`. [AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) needs the module namespace `org.devio.rn.splashscreen`. Keep your app's own namespace. |
+| `proguard-android.txt` is no longer supported | In the failing library module, switch the default file to `proguard-android-optimize.txt` and rebuild. See [AGP 9 changes](https://developer.android.com/build/releases/agp-9-0-0-release-notes). |
 
 Run this from the app's `android/` directory. On Windows, use `.\gradlew.bat` in place of `./gradlew`.
 
@@ -36,7 +53,7 @@ Run this from the app's `android/` directory. On Windows, use `.\gradlew.bat` in
 ./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency support-compat
 ```
 
-With 3.3.0, the dependency path can run through `react-native-splash-screen → appcompat-v7 → support-compat`. The fix in this checkout selects AndroidX AppCompat when `android.useAndroidX=true` and retains the Support Library for legacy hosts. If other libraries still pull in `support-compat`, inspect those paths too. See [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) and [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672).
+With 3.3.0, the dependency path can run through `react-native-splash-screen → appcompat-v7 → support-compat`. Version 3.3.1 selects AndroidX AppCompat when `android.useAndroidX=true` and retains the Support Library for legacy hosts. If other libraries still pull in `support-compat`, inspect those paths too. See [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) and [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672).
 
 ## Examples  
 * [Examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)
@@ -132,7 +149,20 @@ public class MainApplication extends Application implements ReactApplication {
 
 **Android:**
 
-Update the `MainActivity.java` to use `react-native-splash-screen` via the following changes:
+In `MainActivity.kt`, keep the template’s React delegate. Add these imports and place the splash call before the existing `super.onCreate(...)` in `onCreate`.
+
+```kotlin
+import android.os.Bundle
+import org.devio.rn.splashscreen.SplashScreen
+
+// Inside MainActivity
+override fun onCreate(savedInstanceState: Bundle?) {
+    SplashScreen.show(this)
+    super.onCreate(savedInstanceState)
+}
+```
+
+For `MainActivity.java`, use the Java equivalent.
 
 ```java
 import android.os.Bundle; // here
@@ -149,9 +179,23 @@ public class MainActivity extends ReactActivity {
 }
 ```
 
-**iOS:**
+#### Swift setup
 
-Update `AppDelegate.m` with the following additions:
+1. Add `#import "RNSplashScreen.h"` to the app’s Objective-C bridging header. Check the Objective-C Bridging Header path in Xcode’s build settings.
+2. Add a [single-view LaunchScreen.xib](https://github.com/crazycodeboy/react-native-splash-screen/blob/2922693a5dd717152fc8c4cd966279e0be798551/examples/LaunchScreen.xib) to the app target and Copy Bundle Resources. This example replaces the template’s storyboard. The method below loads a XIB by name.
+3. Locate the delegate that owns the window and calls `startReactNative(...)`. This is `AppDelegate.swift` in the 0.81.0 template and `SceneDelegate.swift` in 0.89.0. Add this after the call and before the delegate returns.
+
+```swift
+if let window = window {
+    RNSplashScreen.showSplash("LaunchScreen", inRootView: window)
+}
+```
+
+Let the delegate return. Call `SplashScreen.hide()` once from JS when the first screen or error screen mounts. Use this path on its own. This example covers one window.
+
+#### Legacy iOS Objective-C apps
+
+The older `[RNSplashScreen show]` call waits for JS to hide the splash. Make sure both successful and failed startup paths can reach `hide()`.
 
 
 ```obj-c
@@ -255,14 +299,14 @@ Create a style definition for this in `android/app/src/main/res/values/styles.xm
 </resources>
 ```
 
-In 3.3.0, replace the default call with this three-argument form. Set the last argument to `true` for fullscreen behavior.
+For a custom theme, replace the default call with this three-argument form. Set the last argument to `true` for fullscreen behavior.
 ```java
 SplashScreen.show(this, R.style.SplashScreenTheme, false);
 ```
 
 ### iOS    
 
-Customize your splash screen via `LaunchScreen.storyboard` or `LaunchScreen.xib`。
+The system launch screen can use a storyboard or XIB. The [Swift setup](#swift-setup) uses a XIB to keep the same view visible after system launch.
 
 **Learn more to see [examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)**
 
@@ -271,18 +315,24 @@ Customize your splash screen via `LaunchScreen.storyboard` or `LaunchScreen.xib`
 
 ## Usage
 
-Use like so:
+Mount this as the first usable screen. Tap the button to check that input reaches it. If startup depends on asynchronous work, hide the splash when either the home screen or an error screen is ready.
 
 ```javascript
-import SplashScreen from 'react-native-splash-screen'
+import React, {useEffect, useState} from 'react';
+import {Button, View} from 'react-native';
+import SplashScreen from 'react-native-splash-screen';
 
-export default class WelcomePage extends Component {
+export default function Home() {
+  const [taps, setTaps] = useState(0);
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
 
-    componentDidMount() {
-    	// do stuff while splash screen is shown
-        // After having done stuff (such as async tasks) hide the splash screen
-        SplashScreen.hide();
-    }
+  return (
+    <View style={{flex: 1, justifyContent: 'center'}}>
+      <Button title={`Taps ${taps}`} onPress={() => setTaps(n => n + 1)} />
+    </View>
+  );
 }
 ```
 
@@ -292,7 +342,7 @@ export default class WelcomePage extends Component {
 | --- | --- |
 | `SplashScreen.show(this)` | Android, once in the launch Activity |
 | `SplashScreen.show(this, true)` | Android, use the fullscreen theme |
-| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.0, custom theme without forcing fullscreen |
+| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.x, custom theme without forcing fullscreen |
 | `SplashScreen.hide()` | JavaScript, once the first screen or a fallback is ready |
 
 JavaScript also exposes `show()`. Avoid calling it after native initialization. The iOS launch flow does not provide a general-purpose loading overlay.
@@ -307,7 +357,7 @@ From a source checkout, run `gradle -p tests/android test` with JDK 17 and Gradl
 
 The [workflow](https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/android-release.yml) builds a React Native 0.75.4 release APK with Hermes and the legacy architecture. On an API 35 x86_64 emulator, the [test app](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/tests/android-release) deliberately calls `show()` in Kotlin and JavaScript. The test waits for the splash, signals JS to hide it once, taps the home screen, resumes the app and repeats the check after Activity recreation. For normal app code, keep only the native `show()`.
 
-This check covers one Android configuration. Test your own theme, device and architecture before shipping. It does not establish iOS or New Architecture compatibility.
+Test your own theme, device and architecture before shipping. See [compatibility](#compatibility) for the other configurations.
 
 ### Jest
 
