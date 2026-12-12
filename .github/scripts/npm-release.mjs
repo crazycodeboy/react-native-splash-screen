@@ -68,35 +68,53 @@ function pack(pkg, dir) {
   return archive;
 }
 
-async function get(url) {
-  const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+async function get(url, request = fetch, allowMissing = false) {
+  const res = await request(url, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+  if (allowMissing && res.status === 404) {
+    await res.body?.cancel();
+    return null;
+  }
   assert(res.ok, 'Registry returned HTTP ' + res.status);
   return res;
 }
 
-export async function verifyPublished(approval, dir) {
-  // The public registry can take time to expose a new dist-tag.
-  for (let attempt = 0; attempt < 18; attempt++) {
-    const latest = await (await get(registry + '/latest')).json();
-    if (latest.version !== approval.version) {
-      await sleep(5000);
-      continue;
+// npm can expose the new dist-tag before the canonical tarball URL works.
+// A cached 404 lasted several minutes after publishing 3.3.2. Only retry
+// read-only lookups. A bad host, digest or unexpected status fails immediately.
+export async function waitForArchive(approval, { request = fetch, pause = sleep, now = Date.now } = {}) {
+  const deadline = now() + 8 * 60 * 1000;
+  const tarball = registry + '/-/' + name + '-' + approval.version + '.tgz';
+  while (now() < deadline) {
+    const metadata = await get(registry + '/latest', request, true);
+    const latest = await metadata?.json();
+    if (latest) {
+      assert.equal(latest.name, name);
+      if (latest.version === approval.version) {
+        assert.equal(latest.dist.integrity, approval.integrity);
+        assert.equal(latest.dist.tarball, tarball);
+        const archive = await get(tarball, request, true);
+        if (archive) {
+          assert.equal(digest(Buffer.from(await archive.arrayBuffer())), approval.integrity);
+          return;
+        }
+        console.log('npm metadata is live. Waiting for the archive at its public URL.');
+      }
     }
-    assert.equal(latest.name, name);
-    assert.equal(latest.dist.integrity, approval.integrity);
-    assert.equal(latest.dist.tarball, registry + '/-/' + name + '-' + approval.version + '.tgz');
-    assert.equal(digest(Buffer.from(await (await get(latest.dist.tarball)).arrayBuffer())), approval.integrity);
-    const cwd = mkdtempSync(join(dir, 'install-'));
-    npm(['install', '--prefix', cwd, '--ignore-scripts', '--no-audit', '--no-fund', '--no-save',
-      '--legacy-peer-deps', '--no-package-lock', '--prefer-online', '--registry=https://registry.npmjs.org/',
-      name + '@' + approval.version], cwd);
-    const installed = readJSON(join(cwd, 'node_modules', name, 'package.json'));
-    assert.equal(installed.name, name);
-    assert.equal(installed.version, approval.version);
-    console.log('Verified public archive and installed ' + name + '@' + approval.version);
-    return;
+    await pause(15000);
   }
-  throw Error('latest did not update in time. Check npm before attempting another release.');
+  throw Error('Timed out waiting for npm metadata or archive. Check npm and retry verification only.');
+}
+
+export async function verifyPublished(approval, dir) {
+  await waitForArchive(approval);
+  const cwd = mkdtempSync(join(dir, 'install-'));
+  npm(['install', '--prefix', cwd, '--ignore-scripts', '--no-audit', '--no-fund', '--no-save',
+    '--legacy-peer-deps', '--no-package-lock', '--prefer-online', '--registry=https://registry.npmjs.org/',
+    name + '@' + approval.version], cwd);
+  const installed = readJSON(join(cwd, 'node_modules', name, 'package.json'));
+  assert.equal(installed.name, name);
+  assert.equal(installed.version, approval.version);
+  console.log('Verified public archive and installed ' + name + '@' + approval.version);
 }
 
 if (import.meta.main) {
