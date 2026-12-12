@@ -28,25 +28,35 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Prepare a clean Android 15 emulator
+      - name: Start a clean Android 15 emulator
         run: |
+          export ANDROID_USER_HOME="$RUNNER_TEMP/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           manager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)
           test -x "$manager"
           image='system-images;android-35;default;x86_64'
           "$manager" --sdk_root="$ANDROID_HOME" "$image" emulator
-          echo no | "$(dirname "$manager")/avdmanager" create avd -n rnss -k "$image"
+          echo no | "$(dirname "$manager")/avdmanager" create avd -n rnss -k "$image" -d pixel_2
+          emulator -list-avds | tee "$RUNNER_TEMP/avds"
+          grep -Fx rnss "$RUNNER_TEMP/avds"
           sudo chown "$USER" /dev/kvm
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          adb start-server
+          emulator @rnss -no-window -no-snapshot -no-audio -no-boot-anim -gpu software -cores 2 -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 < /dev/null &
+          pid=$!
+          trap 'tail -60 "$RUNNER_TEMP/emulator.log"' ERR
+          timeout 180 bash -c 'until adb -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do kill -0 "$1" || exit 1; sleep 2; done' _ "$pid"
+          adb -e shell input keyevent KEYCODE_WAKEUP
+          adb -e shell wm dismiss-keyguard
       - name: Build a React Native 0.75.4 release app from the npm archive
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           bash tests/android-release/build.sh "$RUNNER_TEMP/app"
       - name: Check cold start, duplicate show, input, resume and recreation
         run: |
-          "$ANDROID_HOME/emulator/emulator" @rnss -no-window -no-snapshot -no-audio -no-boot-anim -gpu software > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'tail -60 "$RUNNER_TEMP/emulator.log"; timeout 10 adb -e logcat -d -s AndroidRuntime:E ReactNativeJS:V ActivityTaskManager:I' ERR
-          timeout 180 adb -e wait-for-device
-          timeout 180 bash -c 'until adb -e shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          trap 'timeout 10 adb -e logcat -d -s AndroidRuntime:E ReactNativeJS:V ActivityTaskManager:I' ERR
           adb -e shell input keyevent KEYCODE_WAKEUP
           adb -e shell wm dismiss-keyguard
           adb -e install "$RUNNER_TEMP/app/android/app/build/outputs/apk/release/app-release.apk"
