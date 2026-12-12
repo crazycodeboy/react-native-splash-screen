@@ -13,6 +13,9 @@ android {
     // Older Android Gradle plugins still read the package from AndroidManifest.xml.
     if (project.android.hasProperty('namespace')) {
         namespace 'org.devio.rn.splashscreen'
+        // Leave the package in the conventional manifest for legacy CLI
+        // discovery. Modern AGP reads the namespace exclusively from Gradle.
+        sourceSets.main.manifest.srcFile 'src/namespace/AndroidManifest.xml'
     }
 
     compileSdkVersion rootProject.hasProperty('compileSdkVersion') ? rootProject.compileSdkVersion : DEFAULT_COMPILE_SDK_VERSION

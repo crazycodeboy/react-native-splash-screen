@@ -53,7 +53,8 @@ function pack(pkg, dir) {
   assert.equal(archive.filename, name + '-' + pkg.version + '.tgz');
   const files = archive.files.map(f => f.path);
   for (const path of ['index.js', 'index.d.ts', 'package.json', 'README.md', 'README.zh.md',
-    name + '.podspec', 'android/build.gradle', 'ios/RNSplashScreen.m']) {
+    name + '.podspec', 'android/build.gradle', 'android/src/main/AndroidManifest.xml',
+    'android/src/namespace/AndroidManifest.xml', 'ios/RNSplashScreen.m']) {
     assert(files.includes(path), 'Missing from archive: ' + path);
   }
   assert(!files.some(f => /^(\.github|tests|examples|node_modules)\//.test(f)), 'Unexpected development files');
