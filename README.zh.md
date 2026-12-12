@@ -307,6 +307,8 @@ JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。
 
 ## 贡献
 
+遇到构建失败、首屏无法点击、连续出现两个启动画面或深链接异常，可以先看[按现象排查启动问题](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/launch-checks.md#中文)。
+
 反馈启动屏卡住的问题时，请附上 React Native 版本、本库版本、设备系统及 `show` 和 `hide` 的调用位置。最小复现或一段正式构建录屏有助于区分弹窗残留和 Android 系统启动屏。欢迎提交 Pull Request。
 
 ---

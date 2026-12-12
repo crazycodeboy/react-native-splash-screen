@@ -374,6 +374,8 @@ export default {
 
 ## Troubleshooting 
 
+Start with [launch checks by symptom](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/launch-checks.md) for build failures, stuck overlays, double splash screens or deep links.
+
 ### Splash screen always appears stretched/distorted
 Add the ImageView with a scaleType in the `launch_screen.xml`, e.g.:
 ```
