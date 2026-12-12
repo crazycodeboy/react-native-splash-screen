@@ -2,7 +2,14 @@
 
 [中文](#中文) · [Android layout](launch_screen.xml) · [iOS view](LaunchScreen.xib) · [React screen](App.js)
 
-Generate an app from a checksum-verified React Native Community template. The app installs **react-native-splash-screen 3.3.1 from npm**. The library checkout stays out of Metro’s search path when you use a sibling directory.
+Generate an app from a checksum-verified React Native Community template. Use a sibling directory to keep the checkout out of Metro’s search path.
+
+| React Native | Library source | Purpose |
+| --- | --- | --- |
+| 0.89.0 (default) | Local `npm pack` archive of this checkout | Exercise the AGP 9 fix before it reaches npm. |
+| 0.81.0 | Published 3.3.1 from npm | Reproduce an older integration on the original dependency versions. |
+
+[AGP 9 dropped support for the old default ProGuard file](https://developer.android.com/build/releases/agp-9-0-0-release-notes). The [0.89.0 build with the published 3.3.1 package](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663) fails during library configuration. This checkout selects `proguard-android-optimize.txt` and keeps library minification off.
 
 From the repository root, use Node 24, npm, tar and the [native build tools for your platform](https://reactnative.dev/docs/set-up-your-environment).
 
@@ -45,11 +52,11 @@ In [App.js](App.js), the first usable screen calls `SplashScreen.hide()` after m
 
 ## What CI exercises
 
-The [example checks](../.github/workflows/modern-examples.yml) use disposable apps and the published package. Android swaps in the [regression fixture](../tests/android-release) to force a second show, hide once, tap a button and recreate the Activity. iOS instruments the Swift call, launches a release build in a simulator and checks that the added view leaves the window. Both require Fabric. These checks have different coverage from the [legacy Android checkout test](../.github/workflows/android-release.yml).
+The [example checks](../.github/workflows/modern-examples.yml) use disposable apps with the two library sources above. Android swaps in the [regression fixture](../tests/android-release) to force a second show, hide once, tap a button and recreate the Activity. iOS instruments the Swift call, launches a release build in a simulator and checks that the added view leaves the window. Both require Fabric. These checks have different coverage from the [legacy Android checkout test](../.github/workflows/android-release.yml).
 
 ## 中文
 
-从仓库根目录执行上方命令，在新目录下生成应用。默认使用 RN 0.89.0 和 npm 上的 3.3.1。对照旧项目时可单独指定 0.81.0。生成器会拒绝覆盖已有目录。
+从仓库根目录执行上方命令，在新目录下生成应用。默认使用 RN 0.89.0 和当前源码打出的 npm 压缩包。线上 3.3.1 使用的旧版 ProGuard 配置在 AGP 9 上会报错。对照旧项目时可指定 RN 0.81.0，它会安装 npm 正式版 3.3.1。生成器会拒绝覆盖已有目录。
 
 - Android 在 `MainActivity.kt` 中显示启动屏，保留模板原有的 React 代理。
 - iOS 的 RN 0.81.0 模板在 `AppDelegate.swift` 中启动，0.89.0 模板在 `SceneDelegate.swift` 中启动。在创建窗口的代理中调用上方 Swift 代码，使用已加入应用资源的单根视图 XIB。这样启动回调可以直接返回。不要再叠加调用会等待 JS 的 `show()`。

@@ -1,10 +1,15 @@
-name: Published package on Fabric
+name: Fabric launch examples
 
 on:
   pull_request:
     paths:
       - '.github/workflows/modern-examples.yml'
       - 'examples/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'index.js'
+      - 'package.json'
+      - '*.podspec'
       - 'tests/modern-examples/**'
       - 'tests/android-release/**'
 
@@ -28,7 +33,7 @@ jobs:
         with:
           node-version: 24.18.0
           package-manager-cache: false
-      - name: Generate the example and install the published npm package
+      - name: Install the checkout on 0.89 or the npm control on 0.81
         env:
           RN_VERSION: ${{ matrix.react-native }}
         run: |
@@ -36,6 +41,11 @@ jobs:
           cd "$RUNNER_TEMP/app"
           npm install --ignore-scripts --no-fund --no-audit
           npm ls react-native react-native-splash-screen --depth=0
+      - name: Audit the generated default app including dev tooling
+        if: runner.os == 'Linux' && matrix.react-native == '0.89.0'
+        run: |
+          cd "$RUNNER_TEMP/app"
+          npm audit --audit-level=high
       - name: Start a clean Android 15 emulator
         if: runner.os == 'Linux'
         run: bash tests/android-release/emulator.sh

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFileSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync} from 'node:fs';
-import {join, resolve} from 'node:path';
+import {dirname, join, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const templates = new Map([
   ['0.81.0', {
@@ -41,9 +42,15 @@ assert(response.ok, 'Template download failed with HTTP ' + response.status);
 const bytes = Buffer.from(await response.arrayBuffer());
 assert.equal(createHash('sha256').update(bytes).digest('hex'), template.sha256);
 write('template.tgz', bytes);
-execFileSync('tar', ['-xzf', 'template.tgz', '--strip-components=2', 'package/template'], {cwd: dest});
+const files = [
+  'android', 'ios', 'app.json', 'index.js', 'package.json', '_gitignore', '_watchmanconfig',
+  'babel.config.js', 'metro.config.js', 'Gemfile',
+];
+execFileSync('tar', ['-xzf', 'template.tgz', '--strip-components=2',
+  ...files.map(name => 'package/template/' + name)], {cwd: dest});
 unlinkSync(path('template.tgz'));
 renameSync(path('_gitignore'), path('.gitignore'));
+renameSync(path('_watchmanconfig'), path('.watchmanconfig'));
 renameSync(path('ios/_xcode.env'), path('ios/.xcode.env'));
 
 const pkg = JSON.parse(read('package.json'));
@@ -53,15 +60,29 @@ for (const name of Object.keys(pkg.devDependencies)) {
     delete pkg.devDependencies[name];
   }
 }
+// RN 0.89 uses AGP 9, which rejects 3.3.1's old default ProGuard file.
+// Keep the 0.81 control on the public package for a distinct baseline.
+let library = '3.3.1';
+if (version === '0.89.0') {
+  const args = ['pack', '--json', '--ignore-scripts', '--pack-destination', dest];
+  const options = {cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8'};
+  const npm = join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
+  const result = process.platform === 'win32'
+    ? execFileSync(process.execPath, [npm, ...args], options)
+    : execFileSync('npm', args, options);
+  const [archive] = JSON.parse(result);
+  assert.equal(archive.name, 'react-native-splash-screen');
+  console.log('Testing checkout archive', archive.integrity);
+  library = 'file:./' + archive.filename;
+}
 pkg.dependencies = {
   react: pkg.dependencies.react,
   'react-native': version,
-  'react-native-splash-screen': '3.3.1',
+  'react-native-splash-screen': library,
 };
 delete pkg.scripts.lint;
 delete pkg.scripts.test;
 write('package.json', JSON.stringify(pkg, null, 2) + '\n');
-unlinkSync(path('App.tsx'));
 copy('App.js', 'App.js');
 
 const main = 'android/app/src/main';

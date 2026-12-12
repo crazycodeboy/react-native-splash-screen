@@ -27,7 +27,9 @@ writeFileSync('App.js', js.replace('SplashScreen.hide();',
 NODE
 
 cd ios
-export RCT_NEW_ARCH_ENABLED=1 RCT_USE_RN_DEP=1 RCT_USE_PREBUILT_RNCORE=1
+# Keep each template's dependency defaults. The optional 0.81.0 prebuild
+# runs a copy command that fails during pod install on macOS 26.
+export RCT_NEW_ARCH_ENABLED=1
 pod install
 udid=$(xcrun simctl list devices available -j | node -e '
   const devices = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
