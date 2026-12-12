@@ -1,30 +1,27 @@
 # react-native-splash-screen
 
+[![npm](https://img.shields.io/npm/v/react-native-splash-screen.svg)](https://www.npmjs.com/package/react-native-splash-screen)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE)
 
-[![Download](https://img.shields.io/badge/Download-v3.3.0-ff69b4.svg) ](https://www.npmjs.com/package/react-native-splash-screen)
-[ ![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/crazycodeboy/react-native-splash-screen/pulls)
-[ ![react-native-splash-screen release](https://img.shields.io/github/release/crazycodeboy/react-native-splash-screen.svg?maxAge=2592000?style=flat-square)](https://github.com/crazycodeboy/GitHubPopular/releases)
-[ ![语言 中文](https://img.shields.io/badge/语言-中文-feb252.svg)](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md)
-[![License MIT](http://img.shields.io/badge/license-MIT-orange.svg?style=flat)](https://raw.githubusercontent.com/crazycodeboy/react-native-check-box/master/LICENSE)
-[ ![原理 解析](https://img.shields.io/badge/原理-解析-brightgreen.svg)](https://github.com/crazycodeboy/RNStudyNotes/blob/master/React%20Native%20%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E5%90%88%E9%9B%86/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B.md)
-[ ![Flutter](https://img.shields.io/badge/Flutter-brightgreen.svg)](https://github.com/crazycodeboy/flutter_splash_screen)
+Keep the launch screen visible on Android and iOS until your React Native app has a screen to show.
 
-A splash screen API for react-native which can programatically hide and show the splash screen. Works on iOS and Android.
+[中文说明](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Installation](#installation) · [Usage](#usage) · [Testing](#testing) · [Troubleshooting](#troubleshooting)
 
-## Content
+## Android splash screen stuck after hide()?
 
-- [Changes](#changes)
-- [Installation](#installation)
-- [Examples](#examples)
-- [Getting started](#getting-started)
-- [API](#api)
-- [Testing](#testing)
-- [Troubleshooting](#troubleshooting)
-- [Contribution](#contribution)
+If you use 3.3.0, check both `MainActivity` and your JavaScript entry point. Calling `show()` in both places can open two dialogs. A single `hide()` closes only the last one.
 
+1. Keep one native `SplashScreen.show(this)` in `onCreate`, before `super.onCreate(...)`.
+2. Remove any second `SplashScreen.show()` from JavaScript. Call `SplashScreen.hide()` when the first screen or a fallback is ready.
+3. Cold-start a release build, then background and resume it. Check that the first screen responds to a tap.
 
-## Changes
-For React Native >= 0.47.0 use [v3.+](https://github.com/crazycodeboy/react-native-splash-screen/releases), for React Native < 0.47.0 use [v2.1.0](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v1.0.9)
+If you see two **successive** splash screens on Android 12+, check the [system splash screen and launch theme](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate). A second call to `hide()` cannot change the system launch screen.
+
+If this helped, [star the repository](https://github.com/crazycodeboy/react-native-splash-screen) to find it again and [follow @crazycodeboy](https://github.com/crazycodeboy) for React Native maintenance notes.
+
+## Compatibility
+
+These instructions cover existing 3.x integrations. The example uses React Native 0.62.3 and its lockfile pins this library to 3.2.0. Current React Native templates and New Architecture builds have not been verified here. Check the [release history](https://github.com/crazycodeboy/react-native-splash-screen/releases) before upgrading a production app.
 
 ## Examples  
 * [Examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)
@@ -36,16 +33,20 @@ For React Native >= 0.47.0 use [v3.+](https://github.com/crazycodeboy/react-nati
 
 ## Installation
 
-### First step(Download):
-Run `npm i react-native-splash-screen --save`
+### 1. Install the package
 
-### Second step(Plugin Installation):
+```sh
+npm install react-native-splash-screen
+```
 
-#### Automatic installation
+### 2. Link the native module
 
-`react-native link react-native-splash-screen` or `rnpm link react-native-splash-screen`
+For projects with autolinking, let React Native register the package. If your iOS app uses CocoaPods, run `pod install` in `ios/`. Continue with the [native setup](#native-setup). Registering the same package manually as well can cause duplicate module errors.
 
-#### Manual installation  
+<details>
+<summary>Legacy projects without autolinking</summary>
+
+Use the linking command supported by your older React Native CLI, or follow the manual steps below. Use only one method.
 
 **Android:**
 
@@ -68,10 +69,7 @@ dependencies {
 3. Update the MainApplication.java file to use `react-native-splash-screen` via the following changes:   
 
 ```java
-// react-native-splash-screen >= 0.3.1
 import org.devio.rn.splashscreen.SplashScreenReactPackage;
-// react-native-splash-screen < 0.3.1
-import com.cboy.rn.splashscreen.SplashScreenReactPackage;
 
 public class MainApplication extends Application implements ReactApplication {
 
@@ -100,7 +98,7 @@ public class MainApplication extends Application implements ReactApplication {
 **iOS:**
 
 1. `cd ios`
-2. `run pod install`
+2. `pod install`
 
 >OR
 
@@ -113,7 +111,9 @@ public class MainApplication extends Application implements ReactApplication {
 
 
 
-### Third step(Plugin Configuration):
+</details>
+
+### Native setup
 
 **Android:**
 
@@ -122,10 +122,7 @@ Update the `MainActivity.java` to use `react-native-splash-screen` via the follo
 ```java
 import android.os.Bundle; // here
 import com.facebook.react.ReactActivity;
-// react-native-splash-screen >= 0.3.1
 import org.devio.rn.splashscreen.SplashScreen; // here
-// react-native-splash-screen < 0.3.1
-import com.cboy.rn.splashscreen.SplashScreen; // here
 
 public class MainActivity extends ReactActivity {
    @Override
@@ -229,7 +226,7 @@ Create `android/app/src/main/res/values/colors.xml` and add
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="status_bar_color"><!-- Colour of your status bar here --></color>
+    <color name="status_bar_color">#000000</color>
 </resources>
 ```
 
@@ -243,9 +240,9 @@ Create a style definition for this in `android/app/src/main/res/values/styles.xm
 </resources>
 ```
 
-Change your `show` method to include your custom style:
+In 3.3.0, replace the default call with this three-argument form. Set the last argument to `true` for fullscreen behavior.
 ```java
-SplashScreen.show(this, R.style.SplashScreenTheme);
+SplashScreen.show(this, R.style.SplashScreenTheme, false);
 ```
 
 ### iOS    
@@ -276,14 +273,20 @@ export default class WelcomePage extends Component {
 
 ## API
 
+| Call | Where to use it |
+| --- | --- |
+| `SplashScreen.show(this)` | Android, once in the launch Activity |
+| `SplashScreen.show(this, true)` | Android, use the fullscreen theme |
+| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.0, custom theme without forcing fullscreen |
+| `SplashScreen.hide()` | JavaScript, once the first screen or a fallback is ready |
 
-| Method | Type     | Optional | Description                         |
-|--------|----------|----------|-------------------------------------|
-| show() | function | false    | Open splash screen (Native Method ) |
-| show(final Activity activity, final boolean fullScreen) | function | false    | Open splash screen (Native Method ) |
-| hide() | function | false    | Close splash screen                 |
+JavaScript also exposes `show()`. Avoid calling it after native initialization. The iOS launch flow does not provide a general-purpose loading overlay.
 
 ## Testing
+
+### Android dialog regression tests
+
+From a source checkout, run `gradle -p tests/android test` with JDK 17 and Gradle 8.14.3. The tests run the library's Java code against Robolectric on API 28 and 35, using framework resources. They cover repeated calls, queued calls and Activity changes. They do not exercise a React Native build, the app's resources or the system launch screen.
 
 ### Jest
 
@@ -321,10 +324,10 @@ Add the ImageView with a scaleType in the `launch_screen.xml`, e.g.:
 
 ## Contribution
 
-Issues are welcome. Please add a screenshot of you bug and a code snippet. Quickest way to solve issue is to reproduce it in one of the examples.
+When reporting a stuck splash screen, include your React Native and library versions, device OS, and where you call `show` and `hide`. A minimal reproduction or a short release-build recording helps distinguish a retained dialog from the Android system splash screen.
 
 Pull requests are welcome. If you want to change the API or do something big it is best to create an issue and discuss it first.
 
 ---
 
-**[MIT Licensed](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE)**
+[Original launch screen tutorial (Chinese)](https://github.com/crazycodeboy/RNStudyNotes/blob/master/React%20Native%20%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E5%90%88%E9%9B%86/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B.md) · [Flutter splash screen](https://github.com/crazycodeboy/flutter_splash_screen) · [MIT License](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE)

@@ -1,24 +1,27 @@
 # react-native-splash-screen
 
-[![Download](https://img.shields.io/badge/Download-v3.1.1-ff69b4.svg) ](https://www.npmjs.com/package/react-native-splash-screen)
-[ ![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/crazycodeboy/react-native-splash-screen/pulls)
-[ ![react-native-splash-screen release](https://img.shields.io/github/release/crazycodeboy/react-native-splash-screen.svg?maxAge=2592000?style=flat-square)](https://github.com/crazycodeboy/GitHubPopular/releases)
-[ ![language English](https://img.shields.io/badge/language-English-feb252.svg)](https://github.com/crazycodeboy/GitHubPopular/)
-[![License MIT](http://img.shields.io/badge/license-MIT-orange.svg?style=flat)](https://raw.githubusercontent.com/crazycodeboy/react-native-check-box/master/LICENSE)
-[ ![原理 解析](https://img.shields.io/badge/原理-解析-brightgreen.svg)](https://github.com/crazycodeboy/RNStudyNotes/blob/master/React%20Native%20%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E5%90%88%E9%9B%86/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B.md)
+[![npm](https://img.shields.io/npm/v/react-native-splash-screen.svg)](https://www.npmjs.com/package/react-native-splash-screen)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE)
 
+在 Android 和 iOS 上保留启动画面，等 React Native 首屏准备好后再隐藏。
 
+[English](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.md) · [版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [安装说明](#安装说明) · [使用说明](#使用说明) · [API](#api) · [测试](#测试)
 
-React Native启动屏，解决iOS，Android启动白屏问题，支持Android和iOS。
+## Android 调用 hide() 后启动屏仍然不消失？
 
-## 目录
+如果使用 3.3.0，请同时检查 `MainActivity` 和 JavaScript 入口。两处各调用一次 `show()` 可能创建两个弹窗，`hide()` 只能关掉最后一个。
 
-- [安装说明](#安装说明)
-- [演示](#演示)
-- [使用说明](#使用说明)
-- [API](#api)
-- [贡献](#贡献)
-- [改变](#改变)
+1. 在 `MainActivity.onCreate` 中保留一次 `SplashScreen.show(this)`，放在 `super.onCreate(...)` 之前。
+2. 移除 JavaScript 中重复的 `SplashScreen.show()`。首页或降级页准备好后调用 `SplashScreen.hide()`。
+3. 用正式构建测试冷启动、切到后台和返回前台，确认首屏可以点击。
+
+如果 Android 12 及以上设备出现的是两张**先后播放**的启动画面，请检查[系统启动屏和启动主题](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate)。多调用一次 `hide()` 无法改变系统启动屏。
+
+如果这份排查说明帮到了你，欢迎 [Star 收藏项目](https://github.com/crazycodeboy/react-native-splash-screen)，也可以[关注作者 @crazycodeboy](https://github.com/crazycodeboy)，了解后续 React Native 维护实践。
+
+## 兼容性
+
+以下说明面向已有的 3.x 项目。示例使用 React Native 0.62.3，锁文件固定了本库 3.2.0。当前 React Native 模板和新架构构建尚未在这里完成验证。升级生产项目之前，请先核对[版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases)。
 
 ## 演示
 * [Examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)
@@ -27,29 +30,22 @@ React Native启动屏，解决iOS，Android启动白屏问题，支持Android和
 ![react-native-splash-screen-iOS](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/v3.0.0/examples/Screenshots/react-native-splash-screen-iOS.gif)
 
 
-## 改变
-
-如果你项目的React Native>=0.47.请使用[v3.+](https://github.com/crazycodeboy/react-native-splash-screen/releases),
-如果<0.47.0请使用[v2.1.0](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v1.0.9)。
-
 ## 安装说明
 
-### 第一步(下载):
-在项目根目录打开终端运行 `npm i react-native-splash-screen --save`
+### 1. 安装依赖
 
-### 第二步 (安装):
+```sh
+npm install react-native-splash-screen
+```
 
-大家可以通过自动或手动两种方式来安装`react-native-splash-screen`。
+### 2. 连接原生模块
 
+已启用自动链接的项目由 React Native 注册组件。iOS 使用 CocoaPods 的项目还需在 `ios/` 目录运行 `pod install`。接下来进行[原生配置](#原生配置)，手动重复注册可能导致模块冲突。
 
-#### 自动安装
+<details>
+<summary>未启用自动链接的旧版项目</summary>
 
-终端运行：
-
-
-`react-native link react-native-splash-screen` 或 `rnpm link react-native-splash-screen`
-
-####  手动安装
+可使用旧版 React Native CLI 对应的链接命令，也可以按下面的步骤手动集成。两种方法选一种即可。
 
 **Android:**
 
@@ -112,12 +108,18 @@ public class MainApplication extends Application implements ReactApplication {
       `$(SRCROOT)/../node_modules/react-native-splash-screen/ios`
 
 
-### 第三步(配置):
+</details>
+
+### 原生配置
 
 **Android:**
 
 更新你的 MainActivity.java 文件如下：
 ```java
+import android.os.Bundle;
+import com.facebook.react.ReactActivity;
+import org.devio.rn.splashscreen.SplashScreen;
+
 public class MainActivity extends ReactActivity {
    @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -187,7 +189,7 @@ public class MainActivity extends ReactActivity {
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <!-- Customize your theme here. -->
         <!--设置透明背景-->
-        + <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowIsTranslucent">true</item>
     </style>
 </resources>
 ```
@@ -217,16 +219,23 @@ export default class WelcomePage extends Component {
 
 ## API
 
+| 调用 | 用法 |
+| --- | --- |
+| `SplashScreen.show(this)` | Android 启动 Activity 中调用一次 |
+| `SplashScreen.show(this, true)` | Android 使用全屏主题 |
+| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.0 使用自定义主题，保留非全屏模式 |
+| `SplashScreen.hide()` | JavaScript 在首页或降级页准备好后调用 |
 
-方法            | 类型     | 可选 | 描述
------------------ | -------- | -------- | -----------
-show()   | function | false | 打开启动屏幕(原生方法)
-hide() |  function  | false  |  关闭启动屏幕
+JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。iOS 的启动流程不适合用来反复展示业务加载遮罩。
+
+## 测试
+
+从源码根目录使用 JDK 17 和 Gradle 8.14.3 运行 `gradle -p tests/android test`。测试通过 Robolectric 在 API 28 和 35 上运行库中的 Java 代码，覆盖重复调用、后台线程提交的调用和 Activity 切换。测试使用系统资源，仍需在实际 App 中验证 React Native 构建、自定义资源及系统启动画面。
 
 ## 贡献
 
-欢迎大家提问题，如果能给问题加上一个截图，则是极好的。另外欢迎`Pull requests`贡献你的代码。
+反馈启动屏卡住的问题时，请附上 React Native 版本、本库版本、设备系统及 `show` 和 `hide` 的调用位置。最小复现或一段正式构建录屏有助于区分弹窗残留和 Android 系统启动屏。欢迎提交 Pull Request。
 
 ---
 
-**MIT Licensed**
+[原作者的启动白屏教程](https://github.com/crazycodeboy/RNStudyNotes/blob/master/React%20Native%20%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E5%90%88%E9%9B%86/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B/React%20Native%20%E5%90%AF%E5%8A%A8%E7%99%BD%E5%B1%8F%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E6%95%99%E7%A8%8B.md) · [Flutter 启动屏](https://github.com/crazycodeboy/flutter_splash_screen) · [MIT 许可证](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE)
