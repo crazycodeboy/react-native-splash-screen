@@ -194,33 +194,21 @@ if let window = window {
 
 Let the delegate return. Call `SplashScreen.hide()` once from JS when the first screen or error screen mounts. Use this path on its own. This example covers one window.
 
-#### Legacy iOS Objective-C apps
+#### Objective-C and Objective-C++ setup
 
-The older `[RNSplashScreen show]` call waits for JS to hide the splash. Make sure both successful and failed startup paths can reach `hide()`.
+For RCTAppDelegate projects, import `RNSplashScreen.h` in AppDelegate.mm. Keep the module name and initial props. Replace the line that returns the superclass result with this code, using the single-view XIB above.
 
-
-```obj-c
-#import "AppDelegate.h"
-
-#import <React/RCTBundleURLProvider.h>
-#import <React/RCTRootView.h>
-#import "RNSplashScreen.h"  // here
-
-@implementation AppDelegate
-
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
-{
-    // ...other code
-
-    [RNSplashScreen show];  // here
-    // or
-    //[RNSplashScreen showSplash:@"LaunchScreen" inRootView:rootView];
-    return YES;
+```objc
+BOOL ready = [super application:application didFinishLaunchingWithOptions:launchOptions];
+if (ready && self.window) {
+    [RNSplashScreen showSplash:@"LaunchScreen" inRootView:self.window];
 }
-
-@end
-
+return ready;
 ```
+
+If your app creates its own root view, pass it to `showSplash:inRootView:` after creating it. This path returns immediately. Call `hide()` when the first screen or an error screen is ready. Do not also call `[RNSplashScreen show]`.
+
+Legacy `show` waits inside the launch delegate. In 3.3.2 this can continue indefinitely if JS never hides the splash. This branch limits that wait to roughly two seconds, so a slow app may show its background earlier. The XIB overlay has no such time limit.
 
 ## Getting started  
 

@@ -8,6 +8,24 @@ import assert from 'node:assert/strict';
 
 const swift = ['SceneDelegate', 'AppDelegate'].map(name => 'ios/HelloWorld/' + name + '.swift').find(existsSync);
 const source = readFileSync(swift, 'utf8');
+// The 0.89 checkout starts React in SceneDelegate. On a separate cold
+// launch, call the legacy entry point before React or JS can hide it.
+if (process.env.RN_VERSION === '0.89.0') {
+  const app = 'ios/HelloWorld/AppDelegate.swift';
+  const delegate = readFileSync(app, 'utf8');
+  const marker = '    true\n';
+  assert(delegate.includes(marker));
+  writeFileSync(app, delegate.replace(marker, `    if ProcessInfo.processInfo.arguments.contains("--test-legacy-wait") {
+      let start = ProcessInfo.processInfo.systemUptime
+      RNSplashScreen.show()
+      let elapsed = ProcessInfo.processInfo.systemUptime - start
+      precondition(elapsed >= 1.9 && elapsed < 5)
+      let flag = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-legacy-returned")
+      try! Data("ok".utf8).write(to: flag, options: .atomic)
+    }
+    return true
+`));
+}
 const call = 'RNSplashScreen.showSplash("LaunchScreen", inRootView: window)';
 assert(source.includes(call));
 writeFileSync(swift, source.replace(call, `
@@ -52,6 +70,19 @@ xcrun simctl launch "$udid" "$bundle"
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
     echo "Release app launched, splash attached and removed on Fabric"
+    if [[ "$RN_VERSION" == "0.89.0" ]]; then
+      xcrun simctl terminate "$udid" "$bundle"
+      xcrun simctl launch "$udid" "$bundle" --test-legacy-wait
+      for retry in {1..15}; do
+        if [[ -f "$container/tmp/rnss-legacy-returned" ]]; then
+          echo "Legacy launch returned before JS started"
+          exit 0
+        fi
+        sleep 1
+      done
+      echo "Legacy launch did not return within the test window" >&2
+      exit 1
+    fi
     exit 0
   fi
   sleep 1

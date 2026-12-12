@@ -190,32 +190,21 @@ if let window = window {
 
 让代理正常返回。首页或错误页挂载后，在 JS 中调用一次 `SplashScreen.hide()`。不要再叠加下面的 Objective-C 调用。示例只覆盖单窗口。
 
-#### 旧版 iOS Objective-C 项目
+#### Objective-C 与 Objective-C++ 接入
 
-已有的 `[RNSplashScreen show]` 会等待 JS 隐藏启动屏，请确保成功和失败路径都能调用 `hide()`。
+使用 RCTAppDelegate 的项目可在 AppDelegate.mm 中导入 `RNSplashScreen.h`。保留模块名和初始属性等配置，将原来直接返回父类结果的那一行改为下面的代码。确保应用目标包含上文的单根视图 XIB。
 
-
-```obj-c
-#import "AppDelegate.h"
-
-#import <React/RCTBundleURLProvider.h>
-#import <React/RCTRootView.h>
-#import "RNSplashScreen.h"  // 添加这一句
-
-@implementation AppDelegate
-
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
-{
-    // ...other code
-
-    [RNSplashScreen show];  // 添加这一句，这一句一定要在最后
-    return YES;
+```objc
+BOOL ready = [super application:application didFinishLaunchingWithOptions:launchOptions];
+if (ready && self.window) {
+    [RNSplashScreen showSplash:@"LaunchScreen" inRootView:self.window];
 }
-
-@end
-
+return ready;
 ```
 
+如果你的项目自己创建根视图，请在创建后把它传给 `showSplash:inRootView:`。此方式不等待 JS，可在首屏或错误页准备好后调用 `hide()`。不要同时调用 `[RNSplashScreen show]`。
+
+旧版 `show` 会在启动回调里等待 JS。3.3.2 在没有收到隐藏信号时可能一直等待。当前分支把这段等待限制在约两秒，启动较慢时可能先看到应用背景。这个限制不影响 XIB 方式。
 
 ## 使用说明
 
