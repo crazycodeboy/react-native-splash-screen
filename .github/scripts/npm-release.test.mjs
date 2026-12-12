@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { checkManifest, checkRelease } from './npm-release.mjs';
+import { checkManifest, checkRelease, waitForArchive } from './npm-release.mjs';
 
 const name = 'react-native-splash-screen';
 const manifest = { name, version: '3.10.0', repository: { url: 'git+https://github.com/crazycodeboy/' + name + '.git' } };
@@ -40,5 +41,62 @@ test('reject moving latest backwards', () => {
   for (const version of ['2.99.1', '3.8.5']) {
     const old = { ...candidate, version };
     assert.throws(() => checkRelease(old, old, 'commit', 'commit', registry), /backwards/);
+  }
+});
+
+const root = 'https://registry.npmjs.org/' + name;
+const archive = Buffer.from('approved archive');
+const integrity = 'sha512-' + createHash('sha512').update(archive).digest('base64');
+const approval = { version: candidate.version, integrity };
+const latest = {
+  name, version: approval.version,
+  dist: { integrity, tarball: root + '/-/' + name + '-' + approval.version + '.tgz' },
+};
+const missing = () => new Response(null, { status: 404 });
+
+test('wait for the public archive after npm updates latest', async () => {
+  const responses = [missing(), Response.json({ name, version: '3.9.0' }),
+    Response.json(latest), missing(), Response.json(latest), new Response(archive)];
+  const urls = [];
+  let elapsed = 0;
+  await waitForArchive(approval, {
+    request(url) { urls.push(url); return responses.shift(); },
+    pause(ms) { elapsed += ms; },
+    now: () => elapsed,
+  });
+  assert.equal(elapsed, 45000);
+  const meta = root + '/latest';
+  assert.deepEqual(urls, [meta, meta, meta, latest.dist.tarball, meta, latest.dist.tarball]);
+});
+
+test('stop polling after the verification window without a registry write', async () => {
+  let elapsed = 0;
+  await assert.rejects(waitForArchive(approval, {
+    request(url, options) {
+      assert.equal(url, root + '/latest');
+      assert.equal(options.method ?? 'GET', 'GET');
+      return missing();
+    },
+    pause(ms) { elapsed += ms; },
+    now: () => elapsed,
+  }), /retry verification only/);
+  assert.equal(elapsed, 8 * 60 * 1000);
+});
+
+test('do not retry a wrong package, wrong digest, unexpected URL or access error', async () => {
+  for (const responses of [
+    [Response.json({ ...latest, name: 'another-package' })],
+    [Response.json({ ...latest, dist: { ...latest.dist, integrity: 'wrong' } })],
+    [Response.json({ ...latest, dist: { ...latest.dist, tarball: root + '/wrong' } })],
+    [Response.json(latest), new Response('wrong bytes')],
+    [new Response(null, { status: 403 })],
+  ]) {
+    let pauses = 0;
+    await assert.rejects(waitForArchive(approval, {
+      request: () => responses.shift(),
+      pause() { pauses++; throw Error('Unexpected retry'); },
+    }), { name: 'AssertionError' });
+    assert.equal(pauses, 0);
+    assert.equal(responses.length, 0);
   }
 });
