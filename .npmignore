@@ -30,5 +30,6 @@ node_modules/
 npm-debug.log
 examples/
 tests/
+.github/
 screenshot/
 *.md

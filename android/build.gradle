@@ -10,6 +10,11 @@ def DEFAULT_TARGET_SDK_VERSION              = 26
 def DEFAULT_SUPPORT_LIB_VERSION             = "26.1.0"
 
 android {
+    // Older Android Gradle plugins still read the package from AndroidManifest.xml.
+    if (project.android.hasProperty('namespace')) {
+        namespace 'org.devio.rn.splashscreen'
+    }
+
     compileSdkVersion rootProject.hasProperty('compileSdkVersion') ? rootProject.compileSdkVersion : DEFAULT_COMPILE_SDK_VERSION
     buildToolsVersion rootProject.hasProperty('buildToolsVersion') ? rootProject.buildToolsVersion : DEFAULT_BUILD_TOOLS_VERSION
 
@@ -28,10 +33,16 @@ android {
 }
 
 dependencies {
-    def supportLibVersion = rootProject.hasProperty('supportLibVersion') ? rootProject.supportLibVersion : DEFAULT_SUPPORT_LIB_VERSION
-
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     testImplementation 'junit:junit:4.12'
-    implementation "com.android.support:appcompat-v7:$supportLibVersion"
+    // Our themes inherit from AppCompat. Match the host without requiring Jetifier.
+    if (project.findProperty('android.useAndroidX')?.toString()?.toBoolean()) {
+        // Keep a low minimum for older AndroidX apps. React Native can select a newer version.
+        def appCompatVersion = safeExtGet('androidXAppCompatVersion', '1.0.2')
+        implementation "androidx.appcompat:appcompat:$appCompatVersion"
+    } else {
+        def supportLibVersion = rootProject.hasProperty('supportLibVersion') ? rootProject.supportLibVersion : DEFAULT_SUPPORT_LIB_VERSION
+        implementation "com.android.support:appcompat-v7:$supportLibVersion"
+    }
     implementation "com.facebook.react:react-native:+" // From node_modules
 }

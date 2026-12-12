@@ -5,7 +5,7 @@
 
 在 Android 和 iOS 上保留启动画面，等 React Native 首屏准备好后再隐藏。
 
-[English](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.md) · [版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [安装说明](#安装说明) · [使用说明](#使用说明) · [API](#api) · [测试](#测试)
+[English](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.md) · [版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Android 构建报错](#升级-react-native-后-android-构建失败) · [安装说明](#安装说明) · [使用说明](#使用说明) · [API](#api) · [测试](#测试)
 
 ## Android 调用 hide() 后启动屏仍然不消失？
 
@@ -21,7 +21,22 @@
 
 ## 兼容性
 
-以下说明面向已有的 3.x 项目。示例使用 React Native 0.62.3，锁文件固定了本库 3.2.0。当前 React Native 模板和新架构构建尚未在这里完成验证。升级生产项目之前，请先核对[版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases)。
+以下说明面向已有的 3.x 项目。[Android 正式构建测试](#android-正式构建测试)把当前源码打成 npm 包，装入 React Native 0.75.4 应用。旧版 `examples/` 使用 React Native 0.62.3，锁文件固定了本库 3.2.0。升级前请核对[已发布版本](https://github.com/crazycodeboy/react-native-splash-screen/releases)。
+
+### 升级 React Native 后 Android 构建失败
+
+| 构建日志里的第一条错误 | 排查方法 |
+| --- | --- |
+| `support-compat` 和 `androidx.core` 出现 `Duplicate class android.support.v4…` | 使用下方命令检查哪个依赖引入了旧版 Support Library。 |
+| `:react-native-splash-screen` 报 `Namespace not specified` | 检查库的 `android/build.gradle`。[AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) 要求库模块声明自己的命名空间 `org.devio.rn.splashscreen`。应用自身的命名空间保持不变。 |
+
+在应用的 `android/` 目录运行以下命令。Windows 下把 `./gradlew` 换成 `.\gradlew.bat`。
+
+```sh
+./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency support-compat
+```
+
+使用 3.3.0 时，可能看到 `react-native-splash-screen → appcompat-v7 → support-compat` 这条依赖链。当前源码会在 `android.useAndroidX=true` 时选择 AndroidX AppCompat，并为旧项目保留 Support Library。如果还有其他库引入 `support-compat`，请逐条检查。相关案例见 [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) 和 [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672)。
 
 ## 演示
 * [Examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)
@@ -231,6 +246,12 @@ JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。
 ## 测试
 
 从源码根目录使用 JDK 17 和 Gradle 8.14.3 运行 `gradle -p tests/android test`。测试通过 Robolectric 在 API 28 和 35 上运行库中的 Java 代码，覆盖重复调用、后台线程提交的调用和 Activity 切换。测试使用系统资源，仍需在实际 App 中验证 React Native 构建、自定义资源及系统启动画面。
+
+### Android 正式构建测试
+
+[工作流](https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/android-release.yml)使用 React Native 0.75.4、Hermes 和旧架构构建 Release APK。[测试应用](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/tests/android-release)在 API 35 x86_64 模拟器上刻意从 Kotlin 和 JavaScript 各调用一次 `show()`。测试看到启动屏后，通知 JS 调用一次 `hide()`，点击首页，切到后台再返回，最后重建 Activity 并重复验证。正常业务代码只需保留原生的 `show()`。
+
+这项测试只覆盖一种 Android 配置。发版前请用自己的主题、设备和架构验证。iOS 和新架构的兼容性还需单独测试。
 
 ## 贡献
 
