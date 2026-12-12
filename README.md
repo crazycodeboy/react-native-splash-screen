@@ -5,7 +5,7 @@
 
 Keep the launch screen visible on Android and iOS until your React Native app has a screen to show.
 
-[中文说明](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Installation](#installation) · [Usage](#usage) · [Testing](#testing) · [Troubleshooting](#troubleshooting)
+[中文说明](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Android build errors](#android-build-fails-after-a-react-native-upgrade) · [Installation](#installation) · [Usage](#usage) · [Testing](#testing) · [Troubleshooting](#troubleshooting)
 
 ## Android splash screen stuck after hide()?
 
@@ -21,7 +21,22 @@ If this helped, [star the repository](https://github.com/crazycodeboy/react-nati
 
 ## Compatibility
 
-These instructions cover existing 3.x integrations. The example uses React Native 0.62.3 and its lockfile pins this library to 3.2.0. Current React Native templates and New Architecture builds have not been verified here. Check the [release history](https://github.com/crazycodeboy/react-native-splash-screen/releases) before upgrading a production app.
+These instructions cover existing 3.x integrations. The [Android release test](#android-release-test) installs the package from the checkout in a React Native 0.75.4 app. The older `examples/` app uses React Native 0.62.3 and locks this library to 3.2.0. Check the [release history](https://github.com/crazycodeboy/react-native-splash-screen/releases) for what is on npm.
+
+### Android build fails after a React Native upgrade
+
+| First error in the build log | What to check |
+| --- | --- |
+| `Duplicate class android.support.v4…` in `support-compat` and `androidx.core` | Run the command below to find which dependency pulls in the old Support Library. |
+| `Namespace not specified` for `:react-native-splash-screen` | Check the library's `android/build.gradle`. [AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) needs the module namespace `org.devio.rn.splashscreen`. Keep your app's own namespace. |
+
+Run this from the app's `android/` directory. On Windows, use `.\gradlew.bat` in place of `./gradlew`.
+
+```sh
+./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency support-compat
+```
+
+With 3.3.0, the dependency path can run through `react-native-splash-screen → appcompat-v7 → support-compat`. The fix in this checkout selects AndroidX AppCompat when `android.useAndroidX=true` and retains the Support Library for legacy hosts. If other libraries still pull in `support-compat`, inspect those paths too. See [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) and [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672).
 
 ## Examples  
 * [Examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)
@@ -287,6 +302,12 @@ JavaScript also exposes `show()`. Avoid calling it after native initialization. 
 ### Android dialog regression tests
 
 From a source checkout, run `gradle -p tests/android test` with JDK 17 and Gradle 8.14.3. The tests run the library's Java code against Robolectric on API 28 and 35, using framework resources. They cover repeated calls, queued calls and Activity changes. They do not exercise a React Native build, the app's resources or the system launch screen.
+
+### Android release test
+
+The [workflow](https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/android-release.yml) builds a React Native 0.75.4 release APK with Hermes and the legacy architecture. On an API 35 x86_64 emulator, the [test app](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/tests/android-release) deliberately calls `show()` in Kotlin and JavaScript. The test waits for the splash, signals JS to hide it once, taps the home screen, resumes the app and repeats the check after Activity recreation. For normal app code, keep only the native `show()`.
+
+This check covers one Android configuration. Test your own theme, device and architecture before shipping. It does not establish iOS or New Architecture compatibility.
 
 ### Jest
 
