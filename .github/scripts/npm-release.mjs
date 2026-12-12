@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdtempSync, readFileSync, renameSync } from 'node:fs';
+import { appendFileSync, chmodSync, mkdtempSync, readFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -38,6 +38,15 @@ export function checkRelease(candidate, approval, tagCommit, head, metadata) {
 }
 
 function pack(pkg, dir) {
+  // Git marks these data files executable on Linux. Windows packs them as
+  // 0644. Normalize only the disposable runner checkout before hashing.
+  if (process.env.GITHUB_ACTIONS === 'true' && process.platform === 'linux') {
+    for (const file of [
+      'index.js',
+      'ios/SplashScreen.xcodeproj/project.pbxproj',
+      'ios/SplashScreen.xcodeproj/project.xcworkspace/contents.xcworkspacedata',
+    ]) chmodSync(file, 0o644);
+  }
   const [archive] = JSON.parse(npm(['pack', '--ignore-scripts', '--json', '--pack-destination', dir]));
   assert.equal(archive.name, name);
   assert.equal(archive.version, pkg.version);
