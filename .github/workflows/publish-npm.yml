@@ -1,0 +1,73 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Approved stable version without the v prefix
+        required: true
+        type: string
+      integrity:
+        description: Approved sha512-... value from the npm package check on master
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'crazycodeboy/react-native-splash-screen' &&
+      github.ref == 'refs/heads/master' &&
+      github.actor == 'crazycodeboy' &&
+      github.triggering_actor == 'crazycodeboy' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Match the approved version, tag and archive before publishing
+        env:
+          APPROVED_VERSION: ${{ inputs.version }}
+          APPROVED_INTEGRITY: ${{ inputs.integrity }}
+        run: node .github/scripts/npm-release.mjs preflight
+      - name: Publish the checked archive with npm trusted publishing
+        run: >-
+          npm publish "$RUNNER_TEMP/splash.tgz"
+          --registry=https://registry.npmjs.org/ --access public
+          --tag latest --ignore-scripts --provenance
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Verify latest, downloaded bytes and an isolated install
+        env:
+          APPROVED_VERSION: ${{ inputs.version }}
+          APPROVED_INTEGRITY: ${{ inputs.integrity }}
+        run: node .github/scripts/npm-release.mjs verify

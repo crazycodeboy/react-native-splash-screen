@@ -1,0 +1,33 @@
+name: npm package check
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Test the release checks
+        run: node --test .github/scripts/npm-release.test.mjs
+      - name: Pack the candidate and report the SHA-512 digest
+        run: node .github/scripts/npm-release.mjs check
+      # A normal PR can keep the already-published version. Only the manual
+      # release checks availability against the live registry.
+      - name: Rehearse packaging offline without registry writes
+        run: >-
+          npm publish "$RUNNER_TEMP/splash.tgz" --dry-run --ignore-scripts
+          --offline --cache="$RUNNER_TEMP/rehearsal-cache"
+          --access public --tag latest --registry=https://registry.npmjs.org/
