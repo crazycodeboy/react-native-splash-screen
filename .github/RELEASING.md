@@ -15,6 +15,10 @@ The [npm package check](workflows/npm-package.yml) runs without publishing right
 3. The workflow verifies the tag, package, version, archive digest and current npm version. It publishes the same archive with provenance via OIDC. A separate job checks the public `latest` version, downloads the tarball and tests installation with scripts disabled and peer dependencies omitted.
 4. Confirm the public package and the verification result before publishing GitHub release notes. Include upgrade instructions, evidence of the fix and any untested platforms.
 
-If the publish job succeeds but verification fails, check the public version, integrity and tarball first. npm can serve a cached 404 for the archive after `latest` changes. Verification waits for up to eight minutes for metadata and file availability. Once the public URL works, re-run only the **verify** job in the same Actions run. Investigate any digest mismatch before proceeding. Never dispatch another publish for a version already on npm.
+If the publish job succeeds but verification fails, check the public version, integrity and tarball first. npm can serve a cached 404 for the archive after `latest` changes. Verification waits for up to eight minutes for metadata and file availability.
+
+Use [Verify public npm package](workflows/verify-npm.yml) on `master` to recheck a release without an upload. Enter the released version and its reviewed SHA-512 from the original master package check. The release workflow restricts publishing to the first attempt, so GitHub may skip its dependent verification job on a rerun. Investigate any digest mismatch before proceeding. Never dispatch another publish for a version already on npm.
+
+Pull requests that change the verifier also test downloading and installing the current public version. These smoke tests read their expected digest from npm. For a release decision, always use the independently reviewed digest.
 
 For a version already submitted through [staged publishing](https://docs.npmjs.com/staged-publishing/), finish the existing approval in npm instead of dispatching this workflow.

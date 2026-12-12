@@ -1,0 +1,57 @@
+name: Verify public npm package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version without the v prefix
+        required: true
+        type: string
+      integrity:
+        description: Reviewed sha512-... from the package check for that release
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - '.github/scripts/npm-release.mjs'
+      - '.github/workflows/verify-npm.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Check public metadata, archive bytes and installation
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_INTEGRITY: ${{ inputs.integrity }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {verifyPublished} from './.github/scripts/npm-release.mjs';
+          let {RELEASE_VERSION: version, RELEASE_INTEGRITY: integrity} = process.env;
+          // PRs exercise the verifier on the current public version. Only
+          // manual runs compare against an independently approved digest.
+          if (process.env.GITHUB_EVENT_NAME === 'pull_request') {
+            const res = await fetch('https://registry.npmjs.org/react-native-splash-screen/latest',
+              {redirect: 'error', signal: AbortSignal.timeout(15000)});
+            assert(res.ok);
+            const metadata = await res.json();
+            version = metadata.version;
+            integrity = metadata.dist.integrity;
+          }
+          assert.match(version, /^\d+\.\d+\.\d+$/);
+          assert.match(integrity, /^sha512-[A-Za-z0-9+/]{86}==$/);
+          console.log('Checking', version, integrity);
+          await verifyPublished({version, integrity}, process.env.RUNNER_TEMP);
+          NODE
