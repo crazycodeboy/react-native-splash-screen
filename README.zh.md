@@ -5,11 +5,13 @@
 
 在 Android 和 iOS 上保留启动画面，等 React Native 首屏准备好后再隐藏。
 
-[English](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.md) · [版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Android 构建报错](#升级-react-native-后-android-构建失败) · [安装说明](#安装说明) · [使用说明](#使用说明) · [API](#api) · [测试](#测试)
+[English](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.md) · [版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [兼容性](#兼容性) · [iOS Swift](#swift-接入) · [Android 构建报错](#升级-react-native-后-android-构建失败) · [安装说明](#安装说明) · [使用说明](#使用说明) · [API](#api) · [测试](#测试)
 
 ## Android 调用 hide() 后启动屏仍然不消失？
 
 **[3.3.1](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1) 修复了 Android 重复调用 `show()` 后首页无法点击的问题**，也处理了本库在 AndroidX 项目中引入旧版 Support Library 和 AGP 8 缺少命名空间的问题。
+
+使用 AGP 9 的项目请先看[构建报错与处理办法](#升级-react-native-后-android-构建失败)。
 
 ```sh
 npm install react-native-splash-screen@3.3.1
@@ -27,7 +29,15 @@ npm install react-native-splash-screen@3.3.1
 
 ## 兼容性
 
-以下说明面向已有的 3.x 项目。[Android 正式构建测试](#android-正式构建测试)把当前源码打成 npm 包，装入 React Native 0.75.4 应用。 可以在[示例目录](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)查看接入代码。升级时请以[已发布版本](https://github.com/crazycodeboy/react-native-splash-screen/releases)为准。
+下表记录特定环境的正式构建结果。Android 模拟器上验证点击，iOS 模拟器上验证启动视图的挂载和移除。
+
+| 环境 | 安装来源 | 验证结果 |
+| --- | --- | --- |
+| RN 0.75.4 · Android 15 旧架构 | 源码打包 | [冷启动、点击、恢复和 Activity 重建通过](#android-正式构建测试) |
+| RN 0.81.0 · Android 15 Fabric | npm 3.3.1 | [重复显示后隐藏一次，首页可点击](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615695) |
+| RN 0.89.0 · iOS 26.4.1 Fabric | npm 3.3.1 | [Swift SceneDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615682) |
+| RN 0.89.0 · Android AGP 9.2.1 | npm 3.3.1 | [旧版 ProGuard 配置导致构建失败](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663)，见 [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) |
+| RN 0.89.0 · Android 15 Fabric | [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) 源码打包 | [构建、点击、后台恢复与重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614932) |
 
 ### 升级 React Native 后 Android 构建失败
 
@@ -35,6 +45,7 @@ npm install react-native-splash-screen@3.3.1
 | --- | --- |
 | `support-compat` 和 `androidx.core` 出现 `Duplicate class android.support.v4…` | 使用下方命令检查哪个依赖引入了旧版 Support Library。 |
 | `:react-native-splash-screen` 报 `Namespace not specified` | 检查库的 `android/build.gradle`。[AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) 要求库模块声明自己的命名空间 `org.devio.rn.splashscreen`。应用自身的命名空间保持不变。 |
+| `proguard-android.txt` 不再受支持 | 在报错的库模块中将默认规则文件改为 `proguard-android-optimize.txt`，重建应用。见 [AGP 9 变更说明](https://developer.android.com/build/releases/agp-9-0-0-release-notes)。 |
 
 在应用的 `android/` 目录运行以下命令。Windows 下把 `./gradlew` 换成 `.\gradlew.bat`。
 
@@ -135,7 +146,20 @@ public class MainApplication extends Application implements ReactApplication {
 
 **Android:**
 
-更新你的 MainActivity.java 文件如下：
+在 `MainActivity.kt` 中保留模板现有的 React 代理。添加以下导入，并将 `onCreate` 中的显示调用放在现有的 `super.onCreate(...)` 前面。
+
+```kotlin
+import android.os.Bundle
+import org.devio.rn.splashscreen.SplashScreen
+
+// Inside MainActivity
+override fun onCreate(savedInstanceState: Bundle?) {
+    SplashScreen.show(this)
+    super.onCreate(savedInstanceState)
+}
+```
+
+使用 `MainActivity.java` 的项目可按下面的方式接入。
 ```java
 import android.os.Bundle;
 import com.facebook.react.ReactActivity;
@@ -151,9 +175,23 @@ public class MainActivity extends ReactActivity {
 }
 ```
 
-**iOS:**
+#### Swift 接入
 
-更新你的AppDelegate.m 文件如下：
+1. 在应用的 Objective-C 桥接头文件中加入 `#import "RNSplashScreen.h"`。在 Xcode 的 Build Settings 中确认 Objective-C Bridging Header 指向该文件。
+2. 把[单根视图的 LaunchScreen.xib](https://github.com/crazycodeboy/react-native-splash-screen/blob/2922693a5dd717152fc8c4cd966279e0be798551/examples/LaunchScreen.xib)加入应用目标和 Copy Bundle Resources。示例用它替换同名的 storyboard。此方法按名称加载 XIB。
+3. 找到创建窗口并调用 `startReactNative(...)` 的代理。RN 0.81.0 模板用 `AppDelegate.swift`，0.89.0 模板用 `SceneDelegate.swift`。在启动调用之后、代理方法返回之前添加下方代码。
+
+```swift
+if let window = window {
+    RNSplashScreen.showSplash("LaunchScreen", inRootView: window)
+}
+```
+
+让代理正常返回。首页或错误页挂载后，在 JS 中调用一次 `SplashScreen.hide()`。不要再叠加下面的 Objective-C 调用。示例只覆盖单窗口。
+
+#### 旧版 iOS Objective-C 项目
+
+已有的 `[RNSplashScreen show]` 会等待 JS 隐藏启动屏，请确保成功和失败路径都能调用 `hide()`。
 
 
 ```obj-c
@@ -220,21 +258,28 @@ public class MainActivity extends ReactActivity {
 
 **iOS**
 
-iOS可以通过LaunchScreen.storyboard或LaunchScreen.xib来自定义你的启动屏幕。
+系统启动画面可以使用 storyboard 或 XIB。上面的 [Swift 接入](#swift-接入)示例用 XIB 在系统启动结束后继续显示同一画面。
 
 **更详细的介绍，可以查看 [examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)**
 
-最后，你可以在适当的时候关闭启动屏幕（如：启动初始化完成后）:
+把下面的组件作为首页。点击按钮确认计数变化。需要等待异步数据时，请在首页或错误页准备好后再隐藏启动屏。
 
-```JavaScript
-import SplashScreen from 'react-native-splash-screen'
+```javascript
+import React, {useEffect, useState} from 'react';
+import {Button, View} from 'react-native';
+import SplashScreen from 'react-native-splash-screen';
 
-export default class WelcomePage extends Component {
+export default function Home() {
+  const [taps, setTaps] = useState(0);
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
 
-    componentDidMount() {
-    	 // do anything while splash screen keeps, use await to wait for an async task.
-        SplashScreen.hide();//关闭启动屏幕
-    }
+  return (
+    <View style={{flex: 1, justifyContent: 'center'}}>
+      <Button title={`Taps ${taps}`} onPress={() => setTaps(n => n + 1)} />
+    </View>
+  );
 }
 ```
 
@@ -257,7 +302,7 @@ JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。
 
 [工作流](https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/android-release.yml)使用 React Native 0.75.4、Hermes 和旧架构构建 Release APK。[测试应用](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/tests/android-release)在 API 35 x86_64 模拟器上刻意从 Kotlin 和 JavaScript 各调用一次 `show()`。测试看到启动屏后，通知 JS 调用一次 `hide()`，点击首页，切到后台再返回，最后重建 Activity 并重复验证。正常业务代码只需保留原生的 `show()`。
 
-这项测试只覆盖一种 Android 配置。发版前请用自己的主题、设备和架构验证。iOS 和新架构的兼容性还需单独测试。
+请在自己的主题、设备和架构上复测。其他配置的实测结果见[兼容性](#兼容性)。
 
 ## 贡献
 
