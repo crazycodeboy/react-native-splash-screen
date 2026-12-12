@@ -1,0 +1,49 @@
+name: Android release smoke test
+
+on:
+  push:
+    branches: ['**']
+    paths: &android_paths
+      - '.github/workflows/android-release.yml'
+      - '.npmignore'
+      - 'android/**'
+      - 'index.js'
+      - 'package.json'
+      - 'tests/android-release/**'
+  pull_request:
+    paths: *android_paths
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build a React Native 0.75.4 release app from the npm archive
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          bash tests/android-release/build.sh "$RUNNER_TEMP/app"
+      - name: Check cold start, duplicate show, input, resume and recreation
+        run: |
+          image='system-images;android-35;default;x86_64'
+          sdkmanager "$image" emulator
+          echo no | avdmanager create avd -n rnss -k "$image"
+          sudo chown "$USER" /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" @rnss -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb -e logcat -d -t 200; tail -60 "$RUNNER_TEMP/emulator.log"' ERR
+          timeout 180 adb -e wait-for-device
+          timeout 180 bash -c 'until adb -e shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb -e shell input keyevent KEYCODE_WAKEUP
+          adb -e shell wm dismiss-keyguard
+          adb -e install "$RUNNER_TEMP/app/android/app/build/outputs/apk/release/app-release.apk"
+          python3 tests/android-release/smoke.py
