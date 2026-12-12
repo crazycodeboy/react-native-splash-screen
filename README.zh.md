@@ -9,11 +9,17 @@
 
 ## Android 调用 hide() 后启动屏仍然不消失？
 
-如果使用 3.3.0，请同时检查 `MainActivity` 和 JavaScript 入口。两处各调用一次 `show()` 可能创建两个弹窗，`hide()` 只能关掉最后一个。
+**[3.3.1](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1) 修复了 Android 重复调用 `show()` 后首页无法点击的问题**，也处理了本库在 AndroidX 项目中引入旧版 Support Library 和 AGP 8 缺少命名空间的问题。
 
-1. 在 `MainActivity.onCreate` 中保留一次 `SplashScreen.show(this)`，放在 `super.onCreate(...)` 之前。
-2. 移除 JavaScript 中重复的 `SplashScreen.show()`。首页或降级页准备好后调用 `SplashScreen.hide()`。
-3. 用正式构建测试冷启动、切到后台和返回前台，确认首屏可以点击。
+```sh
+npm install react-native-splash-screen@3.3.1
+```
+
+1. 如果用过 `patch-package`，只移除本次修复覆盖的改动，保留其他定制。重新构建 Android 应用。
+2. 用正式构建冷启动，点击首页按钮，再切到后台、返回前台并重新点击。
+3. 暂时停留在 3.3.0 时，在 `MainActivity.onCreate` 的 `super.onCreate(...)` 前保留一次 `SplashScreen.show(this)`，移除 JS 中重复的 `show()`。首页或降级页准备好后调用 `SplashScreen.hide()`。
+
+[技术复盘 · 首页渲染了，为什么点不动？](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md#中文)
 
 如果 Android 12 及以上设备出现的是两张**先后播放**的启动画面，请检查[系统启动屏和启动主题](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate)。多调用一次 `hide()` 无法改变系统启动屏。
 
@@ -21,7 +27,7 @@
 
 ## 兼容性
 
-以下说明面向已有的 3.x 项目。[Android 正式构建测试](#android-正式构建测试)把当前源码打成 npm 包，装入 React Native 0.75.4 应用。旧版 `examples/` 使用 React Native 0.62.3，锁文件固定了本库 3.2.0。升级前请核对[已发布版本](https://github.com/crazycodeboy/react-native-splash-screen/releases)。
+以下说明面向已有的 3.x 项目。[Android 正式构建测试](#android-正式构建测试)把当前源码打成 npm 包，装入 React Native 0.75.4 应用。 可以在[示例目录](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)查看接入代码。升级时请以[已发布版本](https://github.com/crazycodeboy/react-native-splash-screen/releases)为准。
 
 ### 升级 React Native 后 Android 构建失败
 
@@ -36,7 +42,7 @@
 ./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency support-compat
 ```
 
-使用 3.3.0 时，可能看到 `react-native-splash-screen → appcompat-v7 → support-compat` 这条依赖链。当前源码会在 `android.useAndroidX=true` 时选择 AndroidX AppCompat，并为旧项目保留 Support Library。如果还有其他库引入 `support-compat`，请逐条检查。相关案例见 [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) 和 [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672)。
+使用 3.3.0 时，可能看到 `react-native-splash-screen → appcompat-v7 → support-compat` 这条依赖链。3.3.1 会在 `android.useAndroidX=true` 时选择 AndroidX AppCompat，并为旧项目保留 Support Library。如果还有其他库引入 `support-compat`，请逐条检查。相关案例见 [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) 和 [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672)。
 
 ## 演示
 * [Examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)
@@ -238,7 +244,7 @@ export default class WelcomePage extends Component {
 | --- | --- |
 | `SplashScreen.show(this)` | Android 启动 Activity 中调用一次 |
 | `SplashScreen.show(this, true)` | Android 使用全屏主题 |
-| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.0 使用自定义主题，保留非全屏模式 |
+| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.x 使用自定义主题，保留非全屏模式 |
 | `SplashScreen.hide()` | JavaScript 在首页或降级页准备好后调用 |
 
 JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。iOS 的启动流程不适合用来反复展示业务加载遮罩。
