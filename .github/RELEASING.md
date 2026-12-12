@@ -1,0 +1,18 @@
+# Publishing a stable release
+
+The [npm package check](workflows/npm-package.yml) runs without publishing rights on pull requests and on pushes to `master`. Its summary contains the commit, version and SHA-512 integrity string of the tarball. Use the result from the merged commit. Check the native tests and review the archive and release notes before approving a version.
+
+## One-time configuration
+
+1. Limit the GitHub environment `npm-publish` to the branch `master`. The release workflow uses GitHub-hosted runners.
+2. In the [npm package settings](https://www.npmjs.com/package/react-native-splash-screen/access), add GitHub Actions as a [trusted publisher](https://docs.npmjs.com/trusted-publishers/). Use owner `crazycodeboy`, repository `react-native-splash-screen`, filename `publish-npm.yml` and environment `npm-publish`. Allow direct `npm publish`. The workflow needs no npm token or separate dist-tag permission.
+3. Confirm the configuration from npm. Configuring trust requires the maintainer's two-factor authentication.
+
+## Release
+
+1. After maintainer approval, tag the reviewed `master` commit as `vX.Y.Z` and push the tag. Pushing a tag does not publish a package.
+2. As the repository owner, run [Publish to npm](workflows/publish-npm.yml) on `master`. Enter `X.Y.Z` and the full `sha512-…` string from the approved package check. If the branch has moved, review the new commit before proceeding. Never move a published tag.
+3. The workflow verifies the tag, package, version, archive digest and current npm version. It publishes the same archive with provenance via OIDC. A separate job checks the public `latest` version, downloads the tarball and tests installation with scripts disabled and peer dependencies omitted.
+4. Confirm the public package and the verification result before publishing GitHub release notes. Include upgrade instructions, evidence of the fix and any untested platforms.
+
+If verification fails after upload, check the registry first. A version already present on npm cannot be published again. For a version already submitted through [staged publishing](https://docs.npmjs.com/staged-publishing/), finish the existing approval in npm instead of dispatching this workflow.
