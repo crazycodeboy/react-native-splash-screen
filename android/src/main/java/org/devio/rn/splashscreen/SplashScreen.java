@@ -3,6 +3,8 @@ package org.devio.rn.splashscreen;
 import android.app.Activity;
 import android.app.Dialog;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.WindowManager;
 
 import java.lang.ref.WeakReference;
@@ -16,29 +18,46 @@ import java.lang.ref.WeakReference;
  * Email:crazycodeboy@gmail.com
  */
 public class SplashScreen {
-    private static Dialog mSplashDialog;
-    private static WeakReference<Activity> mActivity;
+    // The window keeps its dialog alive while visible. Do not retain a destroyed host.
+    // Read and update this reference only on the main thread.
+    private static WeakReference<Dialog> mSplashDialog = new WeakReference<Dialog>(null);
+
+    private static boolean isDestroyed(Activity activity) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && activity.isDestroyed();
+    }
+
+    private static void dismiss(Dialog dialog) {
+        mSplashDialog.clear();
+        if (dialog.isShowing() && !isDestroyed(dialog.getOwnerActivity())) {
+            dialog.dismiss();
+        }
+    }
 
     /**
      * 打开启动屏
      */
     public static void show(final Activity activity, final int themeResId, final boolean fullScreen) {
         if (activity == null) return;
-        mActivity = new WeakReference<Activity>(activity);
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                if (!activity.isFinishing()) {
-                    mSplashDialog = new Dialog(activity, themeResId);
-                    mSplashDialog.setContentView(R.layout.launch_screen);
-                    mSplashDialog.setCancelable(false);
-                    if (fullScreen) {
-                        setActivityAndroidP(mSplashDialog);
-                    }
-                    if (!mSplashDialog.isShowing()) {
-                        mSplashDialog.show();
-                    }
+                if (activity.isFinishing() || isDestroyed(activity)) return;
+
+                Dialog current = mSplashDialog.get();
+                if (current != null) {
+                    if (current.getOwnerActivity() == activity && current.isShowing()) return;
+                    dismiss(current);
                 }
+
+                Dialog dialog = new Dialog(activity, themeResId);
+                dialog.setOwnerActivity(activity);
+                dialog.setContentView(R.layout.launch_screen);
+                dialog.setCancelable(false);
+                if (fullScreen) {
+                    setActivityAndroidP(dialog);
+                }
+                dialog.show();
+                mSplashDialog = new WeakReference<Dialog>(dialog);
             }
         });
     }
@@ -62,35 +81,22 @@ public class SplashScreen {
     /**
      * 关闭启动屏
      */
-    public static void hide(Activity activity) {
-        if (activity == null) {
-            if (mActivity == null) {
-                return;
-            }
-            activity = mActivity.get();
-        }
-
-        if (activity == null) return;
-
-        final Activity _activity = activity;
-
-        _activity.runOnUiThread(new Runnable() {
+    public static void hide(final Activity activity) {
+        Runnable hideSplash = new Runnable() {
             @Override
             public void run() {
-                if (mSplashDialog != null && mSplashDialog.isShowing()) {
-                    boolean isDestroyed = false;
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-                        isDestroyed = _activity.isDestroyed();
-                    }
-
-                    if (!_activity.isFinishing() && !isDestroyed) {
-                        mSplashDialog.dismiss();
-                    }
-                    mSplashDialog = null;
-                }
+                Dialog current = mSplashDialog.get();
+                if (current == null) return;
+                // A late callback from a previous Activity must not close its successor.
+                if (activity != null && current.getOwnerActivity() != activity) return;
+                dismiss(current);
             }
-        });
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            hideSplash.run();
+        } else {
+            new Handler(Looper.getMainLooper()).post(hideSplash);
+        }
     }
 
     private static void setActivityAndroidP(Dialog dialog) {

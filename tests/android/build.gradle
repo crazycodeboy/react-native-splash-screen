@@ -1,0 +1,56 @@
+// Exercise the production dialog code without a React Native app or an Android SDK.
+plugins { id 'java' }
+
+compileTestJava.options.encoding = 'UTF-8'
+
+repositories {
+    mavenCentral()
+    google { content { includeGroupByRegex 'androidx.*' } }
+}
+
+sourceSets.test.java {
+    srcDir '../../android/src/main/java'
+    include '**/SplashScreen.java', '**/SplashScreenTest.java', '**/R.java'
+}
+
+configurations {
+    android9
+    android15
+    androidTestAars { transitive = false }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation('org.robolectric:robolectric:4.16.1') {
+        exclude group: 'androidx.test', module: 'monitor'
+        exclude group: 'androidx.test.espresso', module: 'espresso-idling-resource'
+    }
+    androidTestAars 'androidx.test:monitor:1.8.0@aar'
+    androidTestAars 'androidx.test.espresso:espresso-idling-resource:3.7.0@aar'
+
+    android9 'org.robolectric:android-all:9-robolectric-4913185-2'
+    android15 'org.robolectric:android-all:15-robolectric-13954326'
+    testImplementation files(configurations.android15)
+}
+
+// The Java plugin does not unpack the classes.jar nested in Android archives.
+def runtimeDir = layout.buildDirectory.dir('android-runtime')
+def prepareRuntime = tasks.register('prepareRuntime', Sync) {
+    into runtimeDir
+    from configurations.android9, configurations.android15
+    configurations.androidTestAars.each { aar ->
+        from(zipTree(aar)) {
+            include 'classes.jar'
+            rename 'classes.jar', aar.name.replace('.aar', '.jar')
+        }
+    }
+}
+
+test {
+    dependsOn prepareRuntime
+    classpath += fileTree(runtimeDir) { include '*.jar'; exclude 'android-all-*' }
+    systemProperty 'robolectric.dependency.dir', runtimeDir.get().asFile.absolutePath
+    systemProperty 'robolectric.usePreinstrumentedJars', 'false'
+    maxHeapSize = '1536m'
+    testLogging { events 'passed', 'failed' }
+}
