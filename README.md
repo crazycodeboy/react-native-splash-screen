@@ -9,12 +9,12 @@ Keep the launch screen visible on Android and iOS until your React Native app ha
 
 ## Android splash screen stuck after hide()?
 
-**[3.3.1](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1) fixes an Android splash that still blocks taps after two calls to `show()`.** It also fixes this library’s legacy Support Library dependency in AndroidX apps and declares the namespace required by AGP 8.
+**[3.3.2](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.2) fixes the AGP 9 build failure caused by the old default ProGuard file.** If you hit this error on 3.3.1 while upgrading to RN 0.89, update the package and rebuild.
 
-Using AGP 9? Check the [build workaround](#android-build-fails-after-a-react-native-upgrade) before installing 3.3.1.
+This release includes the [3.3.1 fixes](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1). One `hide()` clears repeated calls to `show()` on the same Activity. AndroidX apps avoid the legacy Support Library dependency through this package, and the library declares its AGP 8 namespace.
 
 ```sh
-npm install react-native-splash-screen@3.3.1
+npm install react-native-splash-screen@3.3.2
 ```
 
 1. If you use `patch-package`, remove only the changes covered by this release. Rebuild the native Android app.
@@ -35,6 +35,7 @@ These are release-build observations for specific configurations. The Android ch
 | --- | --- | --- |
 | RN 0.75.4 · Android 15 legacy | Checkout archive | [Cold launch, tap, resume and Activity recreation passed](#android-release-test) |
 | RN 0.81.0 · Android 15 Fabric | npm 3.3.1 | [A tap reached the app after two shows and one hide](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615695) |
+| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.1 | [Swift AppDelegate attached the view and JS removed it](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49010093534/job/150746895101) |
 | RN 0.89.0 · iOS 26.4.1 Fabric | npm 3.3.1 | [Swift SceneDelegate attached the view and JS removed it](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615682) |
 | RN 0.89.0 · Android AGP 9.2.1 | npm 3.3.1 | [Build fails on the old default ProGuard file](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663). See [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682). |
 | RN 0.89.0 · Android 15 Fabric | [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) checkout archive | [Build, tap, resume and recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614932) |
@@ -45,7 +46,7 @@ These are release-build observations for specific configurations. The Android ch
 | --- | --- |
 | `Duplicate class android.support.v4…` in `support-compat` and `androidx.core` | Run the command below to find which dependency pulls in the old Support Library. |
 | `Namespace not specified` for `:react-native-splash-screen` | Check the library's `android/build.gradle`. [AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) needs the module namespace `org.devio.rn.splashscreen`. Keep your app's own namespace. |
-| `proguard-android.txt` is no longer supported | In the failing library module, switch the default file to `proguard-android-optimize.txt` and rebuild. See [AGP 9 changes](https://developer.android.com/build/releases/agp-9-0-0-release-notes). |
+| `proguard-android.txt` is no longer supported | If this library is the failing module, upgrade to 3.3.2 and rebuild. If another module fails, check its default file. See [AGP 9 changes](https://developer.android.com/build/releases/agp-9-0-0-release-notes). |
 
 Run this from the app's `android/` directory. On Windows, use `.\gradlew.bat` in place of `./gradlew`.
 

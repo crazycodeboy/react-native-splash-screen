@@ -9,12 +9,12 @@
 
 ## Android 调用 hide() 后启动屏仍然不消失？
 
-**[3.3.1](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1) 修复了 Android 重复调用 `show()` 后首页无法点击的问题**，也处理了本库在 AndroidX 项目中引入旧版 Support Library 和 AGP 8 缺少命名空间的问题。
+**[3.3.2](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.2) 修复了 AGP 9 下旧版 ProGuard 配置导致的构建失败。** 使用 3.3.1 升级 RN 0.89 时遇到这个错误，请升级本库并重新构建。
 
-使用 AGP 9 的项目请先看[构建报错与处理办法](#升级-react-native-后-android-构建失败)。
+本版也包含 [3.3.1](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1) 的修复。Android 重复调用 `show()` 后只需一次 `hide()`，AndroidX 项目不再通过本库引入旧版 Support Library，并补齐了 AGP 8 要求的命名空间。
 
 ```sh
-npm install react-native-splash-screen@3.3.1
+npm install react-native-splash-screen@3.3.2
 ```
 
 1. 如果用过 `patch-package`，只移除本次修复覆盖的改动，保留其他定制。重新构建 Android 应用。
@@ -35,6 +35,7 @@ npm install react-native-splash-screen@3.3.1
 | --- | --- | --- |
 | RN 0.75.4 · Android 15 旧架构 | 源码打包 | [冷启动、点击、恢复和 Activity 重建通过](#android-正式构建测试) |
 | RN 0.81.0 · Android 15 Fabric | npm 3.3.1 | [重复显示后隐藏一次，首页可点击](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615695) |
+| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.1 | [Swift AppDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49010093534/job/150746895101) |
 | RN 0.89.0 · iOS 26.4.1 Fabric | npm 3.3.1 | [Swift SceneDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615682) |
 | RN 0.89.0 · Android AGP 9.2.1 | npm 3.3.1 | [旧版 ProGuard 配置导致构建失败](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663)，见 [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) |
 | RN 0.89.0 · Android 15 Fabric | [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) 源码打包 | [构建、点击、后台恢复与重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614932) |
@@ -45,7 +46,7 @@ npm install react-native-splash-screen@3.3.1
 | --- | --- |
 | `support-compat` 和 `androidx.core` 出现 `Duplicate class android.support.v4…` | 使用下方命令检查哪个依赖引入了旧版 Support Library。 |
 | `:react-native-splash-screen` 报 `Namespace not specified` | 检查库的 `android/build.gradle`。[AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) 要求库模块声明自己的命名空间 `org.devio.rn.splashscreen`。应用自身的命名空间保持不变。 |
-| `proguard-android.txt` 不再受支持 | 在报错的库模块中将默认规则文件改为 `proguard-android-optimize.txt`，重建应用。见 [AGP 9 变更说明](https://developer.android.com/build/releases/agp-9-0-0-release-notes)。 |
+| `proguard-android.txt` 不再受支持 | 如果是本库报错，请升级到 3.3.2 并重新构建。如果是其他模块报错，检查它是否还在使用旧规则文件。见 [AGP 9 变更说明](https://developer.android.com/build/releases/agp-9-0-0-release-notes)。 |
 
 在应用的 `android/` 目录运行以下命令。Windows 下把 `./gradlew` 换成 `.\gradlew.bat`。
 
