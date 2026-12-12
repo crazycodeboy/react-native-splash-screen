@@ -21,8 +21,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        react-native: ['0.81.0', '0.89.0']
-        os: [ubuntu-24.04, macos-26]
+        include:
+          - {react-native: '0.81.0', os: ubuntu-24.04}
+          - {react-native: '0.89.0', os: ubuntu-24.04}
+          # RN 0.81.0 depends on a version of fmt that fails on Xcode 26.
+          - {react-native: '0.81.0', os: macos-15}
+          - {react-native: '0.89.0', os: macos-26}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
@@ -57,4 +61,12 @@ jobs:
           python3 tests/android-release/smoke.py
       - name: Test the Swift launch overlay on an iOS simulator
         if: runner.os == 'macOS'
-        run: bash tests/modern-examples/ios.sh
+        env:
+          RN_VERSION: ${{ matrix.react-native }}
+        run: |
+          if [[ "$RN_VERSION" == "0.81.0" ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+            export SIMULATOR_RUNTIME=iOS-18-5
+          fi
+          xcodebuild -version
+          bash tests/modern-examples/ios.sh

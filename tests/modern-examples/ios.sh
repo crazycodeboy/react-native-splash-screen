@@ -33,7 +33,10 @@ export RCT_NEW_ARCH_ENABLED=1
 pod install
 udid=$(xcrun simctl list devices available -j | node -e '
   const devices = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
-  const device = Object.values(devices).flat().find(d => d.name.startsWith("iPhone"));
+  const runtime = process.env.SIMULATOR_RUNTIME;
+  const device = Object.entries(devices)
+    .filter(([key]) => !runtime || key.endsWith("." + runtime))
+    .flatMap(([, list]) => list).find(d => d.name.startsWith("iPhone"));
   if (!device) throw Error("No iPhone simulator installed");
   console.log(device.udid)')
 build="$RUNNER_TEMP/DerivedData"

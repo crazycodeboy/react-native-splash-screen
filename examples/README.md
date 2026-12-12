@@ -23,7 +23,7 @@ Start Metro with `npm start`. In another terminal in the generated directory, us
 
 1. Cold-start the app. Look for **Hello** followed by **Welcome home**.
 2. Tap **Taps 0** and check that it reads **Taps 1**. Background and resume the app, then tap again.
-3. To compare with the version in [#674](https://github.com/crazycodeboy/react-native-splash-screen/issues/674), generate a separate control with `node examples/create.mjs ../SplashControl 0.81.0` from the checkout. Use 0.89.0 (the default) for the current example. The older version is for reproducing upgrade issues.
+3. To compare with the version in [#674](https://github.com/crazycodeboy/react-native-splash-screen/issues/674), generate a separate control with `node examples/create.mjs ../SplashControl 0.81.0` from the checkout. This older version is for reproducing upgrade issues. Use Xcode 16.4 for the 0.81.0 control. Its `fmt` dependency [fails to compile on Xcode 26](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616).
 
 ## Native entry points
 
