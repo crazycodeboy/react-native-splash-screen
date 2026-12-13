@@ -3,12 +3,12 @@
 <p align="center">Easily manage splash screens on Android and iOS and reduce white flashes at startup.</p>
 
 <p align="center">
-  <a href="https://github.com/crazycodeboy" title="Open @crazycodeboy’s profile and click Follow"><picture><source media="(max-width: 359px)" srcset="https://img.shields.io/github/followers/crazycodeboy?label=Follow&amp;style=flat&amp;labelColor=07599E&amp;color=72CFFA">
-    <img alt="Follow @crazycodeboy" src="https://img.shields.io/github/followers/crazycodeboy?label=Follow%20%40crazycodeboy&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;labelColor=07599E&amp;color=72CFFA"></picture></a>
-  <a href="https://github.com/crazycodeboy/react-native-splash-screen" title="Click Star at the top of the repository"><img alt="Star this project on GitHub" src="https://img.shields.io/github/stars/crazycodeboy/react-native-splash-screen?label=%E2%98%85%20Star&amp;style=flat&amp;labelColor=253547&amp;color=FFD258"></a>
   <a href="https://www.npmjs.com/package/react-native-splash-screen"><img src="https://img.shields.io/npm/v/react-native-splash-screen.svg?color=f48924" alt="npm version"></a>
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/modern-examples.yml"><img src="https://img.shields.io/github/actions/workflow/status/crazycodeboy/react-native-splash-screen/modern-examples.yml?event=pull_request&amp;label=examples" alt="Android and iOS example checks"></a>
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE"><picture><source media="(max-width: 370px)" srcset="https://img.shields.io/badge/MIT-1478da.svg"><img src="https://img.shields.io/badge/license-MIT-1478da.svg" alt="MIT license"></picture></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen" title="Click Star at the top of the repository"><img alt="Star this project on GitHub" src="https://img.shields.io/github/stars/crazycodeboy/react-native-splash-screen?label=%E2%98%85%20Star&amp;style=flat&amp;labelColor=253547&amp;color=FFD258"></a>
+  <a href="https://github.com/crazycodeboy" title="Open @crazycodeboy’s profile and click Follow"><picture><source media="(max-width: 359px)" srcset="https://img.shields.io/github/followers/crazycodeboy?label=Follow&amp;style=flat&amp;labelColor=07599E&amp;color=72CFFA">
+    <img alt="Follow @crazycodeboy" src="https://img.shields.io/github/followers/crazycodeboy?label=Follow%20%40crazycodeboy&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;labelColor=07599E&amp;color=72CFFA"></picture></a>
 </p>
 
 <picture>
