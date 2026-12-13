@@ -1,6 +1,9 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/sunrise.webp" width="60" align="middle" alt="">React Native Splash Screen</h1>
 
-<p align="center">Easily manage splash screens on Android and iOS and reduce white flashes at startup.</p>
+<p align="center">
+  Easily manage splash screens on Android and iOS and reduce white flashes at startup.<br>
+  <strong>English</strong>&ensp;·&ensp;<a href="./README.zh.md" title="切换到简体中文">简体中文</a>
+</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/react-native-splash-screen"><img src="https://img.shields.io/npm/v/react-native-splash-screen.svg?color=f48924" alt="npm version"></a>
@@ -31,7 +34,7 @@
 npm install react-native-splash-screen
 ```
 
-[Android](#android-launch-layout) · [iOS](#ios) · [Expo](#native-setup) · [Run demo](#examples) · [中文](./README.zh.md)
+[Android](#android-launch-layout) · [iOS](#ios) · [Expo](#native-setup) · [Run demo](#examples)
 
 ## How it works
 
