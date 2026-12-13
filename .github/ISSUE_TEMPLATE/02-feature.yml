@@ -1,0 +1,20 @@
+name: Feature or documentation request
+description: Suggest an API, a platform integration or a change to the guide. 可用中文填写。
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What are you trying to do?
+      description: Tell us which platform or guide you use, and what is missing.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a working example look like?
+      description: An example call, expected launch sequence or link to a confusing section is helpful.
+  - type: textarea
+    id: alternative
+    attributes:
+      label: What have you tried?
+      description: Include any workarounds and the limitations you ran into.

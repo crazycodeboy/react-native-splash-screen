@@ -1,0 +1,51 @@
+name: Build or launch problem
+description: Report a crash, a stuck screen, a layout problem or a build error. 可用中文填写。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See the [startup checks](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/launch-checks.md) or [中文排查指南](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/launch-checks.md#中文).
+        Share only the relevant lines. Remove tokens, notification payloads and personal data before posting.
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: Where does it fail?
+      options:
+        - Build or installation
+        - Crash or unexpected exit
+        - Splash stays visible or blocks taps
+        - Two launch screens or a white flash
+        - Layout, image or system bars
+        - Deep link, notification or resume
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: React Native, splash package and platform versions
+      description: Include the OS or build tool version and architecture if known.
+      placeholder: RN 0.81.0, react-native-splash-screen 3.3.2, Android 15, Fabric, release
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce it?
+      description: Include what you expected and what actually happened. For build errors, give the failing command.
+      placeholder: |
+        1. Cold-start from a notification.
+        2. The home screen appears but the first tap has no effect.
+        3. Reopening from the app icon works.
+    validations:
+      required: true
+  - type: textarea
+    id: sequence
+    attributes:
+      label: Native and JavaScript startup sequence
+      description: For launch problems, show where you call show, showSplash and hide. Did the first React screen mount?
+  - type: textarea
+    id: evidence
+    attributes:
+      label: First error, recording or minimal reproduction
+      description: Include the first failing task or exception in text. A short recording can help distinguish system and app launch screens.
