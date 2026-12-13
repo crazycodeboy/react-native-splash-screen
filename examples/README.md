@@ -7,7 +7,7 @@ Generate an app from a checksum-verified React Native Community template. Use a 
 | React Native | Library source | Purpose |
 | --- | --- | --- |
 | 0.89.0 (default) | Local `npm pack` archive of this checkout | Exercise the AGP 9 fix included in 3.3.2. |
-| 0.81.0 | Published 3.3.1 from npm | Reproduce an older integration on the original dependency versions. |
+| 0.81.0 | Published 3.3.2 from npm | Compare the latest stable package against the checkout on the newer template. |
 
 [AGP 9 dropped support for the old default ProGuard file](https://developer.android.com/build/releases/agp-9-0-0-release-notes). The [0.89.0 build with the published 3.3.1 package](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663) fails during library configuration. This checkout selects `proguard-android-optimize.txt` and keeps library minification off.
 
@@ -56,7 +56,7 @@ The [example checks](../.github/workflows/modern-examples.yml) use disposable ap
 
 ## 中文
 
-从仓库根目录执行上方命令，在新目录下生成应用。默认使用 RN 0.89.0 和当前源码打出的 npm 压缩包。线上 3.3.1 使用的旧版 ProGuard 配置在 AGP 9 上会报错。对照旧项目时可指定 RN 0.81.0，它会安装 npm 正式版 3.3.1。生成器会拒绝覆盖已有目录。
+从仓库根目录执行上方命令，在新目录下生成应用。默认使用 RN 0.89.0 和当前源码打出的 npm 压缩包。线上 3.3.1 使用的旧版 ProGuard 配置在 AGP 9 上会报错。对照旧项目时可指定 RN 0.81.0，它会安装 npm 正式版 3.3.2。生成器会拒绝覆盖已有目录。
 
 - Android 在 `MainActivity.kt` 中显示启动屏，保留模板原有的 React 代理。
 - iOS 的 RN 0.81.0 模板在 `AppDelegate.swift` 中启动，0.89.0 模板在 `SceneDelegate.swift` 中启动。在创建窗口的代理中调用上方 Swift 代码，使用已加入应用资源的单根视图 XIB。这样启动回调可以直接返回。不要再叠加调用会等待 JS 的 `show()`。

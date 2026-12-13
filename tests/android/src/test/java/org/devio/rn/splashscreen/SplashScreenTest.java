@@ -2,6 +2,7 @@ package org.devio.rn.splashscreen;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.view.WindowManager;
 
 import org.junit.After;
 import org.junit.Before;
@@ -11,9 +12,12 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
@@ -38,6 +42,47 @@ public class SplashScreenTest {
             if (dialog.isShowing()) dialog.dismiss();
         }
         if (!activity.isDestroyed()) host.close();
+    }
+
+    @Test
+    public void destroyBeforeJsHideReleasesTheLaunchWindow() {
+        SplashScreen.show(activity);
+        Dialog first = ShadowDialog.getLatestDialog();
+        assertTrue(first.isShowing());
+        host.close();
+        assertFalse(first.isShowing());
+        try (ActivityController<Activity> next = Robolectric.buildActivity(Activity.class).setup()) {
+            SplashScreen.show(next.get());
+            SplashScreen.hide(activity);
+            assertTrue(ShadowDialog.getLatestDialog().isShowing());
+            SplashScreen.hide(next.get());
+        }
+    }
+
+    @Implements(Dialog.class)
+    public static class RejectFirstWindow extends ShadowDialog {
+        static int attempts;
+
+        @Implementation
+        @Override
+        protected void show() {
+            if (++attempts == 1) throw new WindowManager.BadTokenException("host lost its token");
+            super.show();
+        }
+    }
+
+    @Test
+    @Config(shadows = RejectFirstWindow.class)
+    public void rejectedTokenDoesNotCrashOrBlockAnotherShow() {
+        RejectFirstWindow.attempts = 0;
+        SplashScreen.show(activity);
+        SplashScreen.hide(activity);
+        SplashScreen.show(activity);
+        assertEquals(2, RejectFirstWindow.attempts);
+        Dialog second = ShadowDialog.getLatestDialog();
+        assertTrue(second.isShowing());
+        SplashScreen.hide(activity);
+        assertFalse(second.isShowing());
     }
 
     @Test
@@ -85,6 +130,7 @@ public class SplashScreenTest {
             Dialog replacement = ShadowDialog.getLatestDialog();
             assertNotSame(original, replacement);
             assertFalse(original.isShowing());
+            host.close();
             SplashScreen.hide(activity);
             assertTrue(replacement.isShowing());
             SplashScreen.hide(null);

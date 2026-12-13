@@ -1,8 +1,10 @@
 package org.devio.rn.splashscreen;
 
 import android.app.Activity;
+import android.app.Application;
 import android.app.Dialog;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.WindowManager;
@@ -22,15 +24,33 @@ public class SplashScreen {
     // Read and update this reference only on the main thread.
     private static WeakReference<Dialog> mSplashDialog = new WeakReference<Dialog>(null);
 
+    // Android can destroy the host before JS runs. Release the window during
+    // onDestroy, while it is still attached, even if isDestroyed() is true.
+    private static final Application.ActivityLifecycleCallbacks lifecycle =
+            new Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityDestroyed(Activity activity) {
+                    Dialog current = mSplashDialog.get();
+                    if (current != null && current.getOwnerActivity() == activity) {
+                        dismiss(current);
+                    }
+                }
+
+                @Override public void onActivityCreated(Activity activity, Bundle state) {}
+                @Override public void onActivityStarted(Activity activity) {}
+                @Override public void onActivityResumed(Activity activity) {}
+                @Override public void onActivityPaused(Activity activity) {}
+                @Override public void onActivityStopped(Activity activity) {}
+                @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
+            };
+
     private static boolean isDestroyed(Activity activity) {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && activity.isDestroyed();
     }
 
     private static void dismiss(Dialog dialog) {
         mSplashDialog.clear();
-        if (dialog.isShowing() && !isDestroyed(dialog.getOwnerActivity())) {
-            dialog.dismiss();
-        }
+        dialog.getOwnerActivity().getApplication().unregisterActivityLifecycleCallbacks(lifecycle);
+        if (dialog.isShowing()) dialog.dismiss();
     }
 
     /**
@@ -56,8 +76,15 @@ public class SplashScreen {
                 if (fullScreen) {
                     setActivityAndroidP(dialog);
                 }
-                dialog.show();
+                try {
+                    dialog.show();
+                } catch (WindowManager.BadTokenException ignored) {
+                    // A launch token can expire after the Activity checks above.
+                    // Let the app continue without an overlay on this launch.
+                    return;
+                }
                 mSplashDialog = new WeakReference<Dialog>(dialog);
+                activity.getApplication().registerActivityLifecycleCallbacks(lifecycle);
             }
         });
     }
