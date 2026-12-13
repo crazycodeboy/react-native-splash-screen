@@ -8,6 +8,7 @@ post_integrate do
   tests.build_configurations.each do |config|
     config.build_settings.update(
       'TEST_TARGET_NAME' => app.name,
+      'PRODUCT_NAME' => '$(TARGET_NAME)',
       'PRODUCT_BUNDLE_IDENTIFIER' => 'org.devio.rnss.LaunchTests',
       'SWIFT_VERSION' => '5.0',
       'GENERATE_INFOPLIST_FILE' => 'YES'

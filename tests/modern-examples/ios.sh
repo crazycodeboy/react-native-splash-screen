@@ -62,10 +62,13 @@ udid=$(xcrun simctl list devices available -j | node -e '
   if (!device) throw Error("No iPhone simulator installed");
   console.log(device.udid)')
 build="$RUNNER_TEMP/DerivedData"
-xcodebuild test -workspace HelloWorld.xcworkspace -scheme LaunchTests -configuration Release \
+if ! xcodebuild test -workspace HelloWorld.xcworkspace -scheme LaunchTests -configuration Release \
   -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$build" \
   -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Launch.xcresult" \
-  ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO -quiet
+  ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO -quiet; then
+  xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Launch.xcresult" || true
+  exit 1
+fi
 xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Launch.xcresult" | node -e '
   const summary = JSON.parse(require("fs").readFileSync(0, "utf8"));
   require("node:assert/strict").equal(summary.passedTests, 1);
@@ -75,7 +78,7 @@ bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
 container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
-xcrun simctl launch "$udid" "$bundle" rnss-check-overlay
+xcrun simctl launch --terminate-running-process "$udid" "$bundle" rnss-check-overlay
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
     echo "Release app launched, splash attached and removed on Fabric"
