@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="50" viewBox="0 0 286 50" role="img" aria-labelledby="title">
+  <title id="title">Over 42 million npm downloads through December 12, 2026</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".3">
+      <stop stop-color="#0d3850"/><stop offset=".42" stop-color="#101e46"/><stop offset="1" stop-color="#28234e"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".1" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ffed9d"/><stop offset=".45" stop-color="#ffda63"/><stop offset="1" stop-color="#ffb940"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#39dabf"/><stop offset=".48" stop-color="#617fae"/><stop offset=".72" stop-color="#fff0a3"/><stop offset="1" stop-color="#ffb034"/>
+    </linearGradient>
+  </defs>
+  <rect x=".6" y=".6" width="284.8" height="48.8" rx="12" fill="url(#sky)" stroke="url(#rim)" stroke-width="1.2"/>
+  <path d="M192 1H273.5A11.5 11.5 0 0 1 285 12.5v25A11.5 11.5 0 0 1 273.5 49H176Z" fill="url(#gold)"/>
+  <path d="M192 1h11l-16 48h-11Z" fill="#fff8c5" opacity=".45"/>
+  <path d="M186 4l-14 42" stroke="#fcd983" stroke-width="1.4"/>
+  <g transform="translate(24 25)">
+    <path d="M-14 6v5a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3V6" stroke="#43e5cb" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M-3.8-15h7.6v12h7.4L0 9-11.2-3h7.4Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M0-15H-3.8V-3h-7.4L0 9-5-1h5Z" fill="#fff3b4"/>
+    <path d="M0 9 11.2-3H5Z" fill="#ff8c12"/>
+    <path d="M-12-13v5m-2.5-2.5h5M13-10v4m-2-2h4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="9.6" cy="-15.4" r="1.8" fill="#7bffe6"/>
+  </g>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="47" y="22" font-size="15.5" font-weight="700" fill="#fff">npm downloads</text>
+    <text x="47" y="38" font-size="11.6" font-weight="600" fill="#9feee0">2016.09 – 2026.12</text>
+    <text x="237" y="32" text-anchor="middle" font-weight="800" fill="#111d3c"><tspan font-size="24">42M+</tspan></text>
+  </g>
+</svg>
