@@ -23,9 +23,18 @@ const templates = new Map([
 
 const [output, version = '0.89.0'] = process.argv.slice(2);
 const template = templates.get(version);
-assert(output && template, 'Usage: node examples/create.mjs <new-directory> [0.81.0|0.89.0]');
+if (!output || !template) {
+  console.error('Usage: node examples/create.mjs <new-directory> [0.81.0|0.89.0]');
+  process.exit(1);
+}
 const dest = resolve(output);
-mkdirSync(dest); // Refuse to overwrite an existing directory.
+try {
+  mkdirSync(dest);
+} catch (error) {
+  if (error.code !== 'EEXIST') throw error;
+  console.error(`Already exists: ${dest}\nChoose a new directory or open the existing demo. No files were changed.`);
+  process.exit(1);
+}
 const path = file => join(dest, file);
 const read = file => readFileSync(path(file), 'utf8');
 const write = (file, data) => writeFileSync(path(file), data);
@@ -114,4 +123,7 @@ replace('ios/HelloWorld/' + template.delegate, start, start + `
     if let window = window {
       RNSplashScreen.showSplash("LaunchScreen", inRootView: window)
     }`);
-console.log('Created RN ' + version + ' in ' + dest + '. Run npm install --ignore-scripts there.');
+console.log(`Created React Native ${version} in ${dest}`);
+console.log('In that directory, run npm install --ignore-scripts, then npm start.');
+console.log('In a second terminal there, run npm run android, or install Pods and run npm run ios on macOS.');
+console.log('Look for Welcome home. Tap Taps 0 to see Taps 1.');

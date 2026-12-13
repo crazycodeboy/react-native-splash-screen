@@ -1,4 +1,5 @@
-"""Run against a fresh CI emulator with the release APK installed."""
+"""Run the generated example (--example) or the duplicate-show test app."""
+import argparse
 import re
 import subprocess
 import time
@@ -29,19 +30,40 @@ def launch(*args):
     adb("shell", "am", "start", "-W", "-n", ACTIVITY, *args)
 
 
+def tap_counter(count):
+    left, top, right, bottom = wait_for(f"Taps {count}")
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    wait_for(f"Taps {count + 1}")
+
+
 def check_launch():
     wait_for("RNSS launch")
     launch("-a", "android.intent.action.VIEW", "-d", "rnss://ready")
-    left, top, right, bottom = wait_for("Taps 0")
-    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
-    wait_for("Taps 1")
+    tap_counter(0)
 
 
-launch("-S")
-check_launch()
-adb("shell", "input", "keyevent", "KEYCODE_HOME")
-launch()
-wait_for("Taps 1")
-launch("--ez", "recreate", "true")
-check_launch()
-print("Cold launch, one hide, input, resume and Activity recreation passed")
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--example", action="store_true")
+    args = parser.parse_args()
+    launch("-S")
+    if args.example:
+        # The example hides the splash itself. A fast launch can skip a visible Hello.
+        wait_for("Welcome home")
+        tap_counter(0)
+    else:
+        check_launch()
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    launch()
+    if args.example:
+        tap_counter(1)
+        print("Generated example passed on cold launch and resume")
+    else:
+        wait_for("Taps 1")
+        launch("--ez", "recreate", "true")
+        check_launch()
+        print("Cold launch, one hide, input, resume and Activity recreation passed")
+
+
+if __name__ == "__main__":
+    main()
