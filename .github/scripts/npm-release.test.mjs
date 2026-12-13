@@ -1,12 +1,37 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkManifest, checkRelease, waitForArchive } from './npm-release.mjs';
+import { checkContents, checkManifest, checkRelease, releaseFiles, waitForArchive } from './npm-release.mjs';
 
 const name = 'react-native-splash-screen';
 const manifest = { name, version: '3.10.0', repository: { url: 'git+https://github.com/crazycodeboy/' + name + '.git' } };
 const candidate = { version: manifest.version, integrity: 'sha512-reviewed' };
 const registry = { name, versions: { '3.9.0': {} }, 'dist-tags': { latest: '3.9.0' } };
+
+const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+
+test('keep both quickstarts in sync with the shipped layouts', () => {
+  const en = read('README.md');
+  const zh = read('README.zh.md');
+  const blocks = text => text.match(/^```[^\n]*\n[\s\S]*?\n```/gm);
+  assert.deepEqual(blocks(en), blocks(zh));
+  for (const guide of [en, zh]) {
+    for (const file of ['launch_screen.xml', 'LaunchScreen.xib']) {
+      assert(guide.includes('node_modules/' + name + '/examples/' + file), 'Missing install path for ' + file);
+    }
+    assert(guide.includes(read('examples/launch_screen.xml').trim()));
+    assert(guide.includes('SplashScreen.hide();'));
+  }
+});
+
+test('reject missing starter files and accidental development files', () => {
+  checkContents([...releaseFiles].reverse());
+  for (const file of ['examples/LaunchScreen.xib', 'examples/launch_screen.xml', 'ios/RNSplashScreen.h']) {
+    assert.throws(() => checkContents(releaseFiles.filter(f => f !== file)), /archive contents/);
+  }
+  assert.throws(() => checkContents([...releaseFiles, 'examples/create.mjs']), /archive contents/);
+});
 
 test('a stable version newer than latest passes with the matching tag and digest', () => {
   checkManifest(manifest);

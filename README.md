@@ -54,11 +54,13 @@ The remaining steps apply to **your own app**. Run it once before changing anyth
 The native code shows the splash while JavaScript loads. Your first usable React screen calls `hide()` to reveal the app. Complete both parts before testing.
 
 ```sh
-npm install react-native-splash-screen@3.3.3
+npm install react-native-splash-screen
 npm ls react-native-splash-screen --depth=0
 ```
 
-Expect `react-native-splash-screen@3.3.3`. Projects with autolinking register the module automatically. On iOS, also install Pods before building. After any native change, rebuild the app. Fast Refresh only updates JS. [Upgrading?](#upgrade)
+Check the version next to `react-native-splash-screen`. Starting with 3.3.4, the package includes both starter layouts. Copy the one you need into your project before editing it. If you use an earlier version, the steps below also give you the XML and a downloadable XIB.
+
+Projects with autolinking register the module automatically. On iOS, also install Pods before building. After any native change, rebuild the app. Fast Refresh only updates JS. [Upgrading?](#upgrade)
 
 <details>
 <summary>Legacy projects without autolinking</summary>
@@ -104,7 +106,9 @@ Choose [Android](#android-launch-layout) or [iOS](#ios), then continue with [JS]
 
 ### Android launch layout
 
-Create `android/app/src/main/res/layout/launch_screen.xml` in the app. Create the `layout` directory if necessary. This [sample layout](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/launch_screen.xml) works without any image files.
+Copy `node_modules/react-native-splash-screen/examples/launch_screen.xml` to `android/app/src/main/res/layout/launch_screen.xml`. Create the `layout` directory if necessary. Keep your existing design if the destination already exists.
+
+If your package lacks the file, create it at the destination with this XML. It works without any image files.
 
 ```xml
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -166,7 +170,7 @@ Next, [hide the splash from JS](#usage).
 
 Open your app in Xcode. If CocoaPods has already generated a workspace, open the `.xcworkspace`. The example assumes one window.
 
-1. Open the [LaunchScreen.xib example](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/LaunchScreen.xib) and use **Download raw file**. Save it as `LaunchScreen.xib` in your app’s iOS source folder.
+1. Copy `node_modules/react-native-splash-screen/examples/LaunchScreen.xib` into your app’s iOS source folder, next to the delegate. Keep an existing custom XIB if it already has one top-level view. On older packages, use **Download raw file** on the [LaunchScreen.xib example](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/LaunchScreen.xib).
 2. Add it to the app target in Xcode. Verify **Target Membership** and one entry under **Build Phases → Copy Bundle Resources**. Set **Launch Screen File** to `LaunchScreen`.
 3. If the target already includes `LaunchScreen.storyboard`, remove its target membership when switching to this XIB. A storyboard alone cannot be loaded by `showSplash`. Choose the Swift or Objective-C instructions below.
 
@@ -272,6 +276,10 @@ Run this from the app's `android/` directory. On Windows, use `.\gradlew.bat` in
 With 3.3.0, the dependency path can run through `react-native-splash-screen → appcompat-v7 → support-compat`. Version 3.3.1 selects AndroidX AppCompat when `android.useAndroidX=true` and retains the Support Library for legacy hosts. If other libraries still pull in `support-compat`, inspect those paths too. See [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) and [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672).
 
 ## Upgrade
+
+### 3.3.4 · Starter layouts in the npm package
+
+The Android XML and iOS XIB are available after installation. Existing apps can keep their own layouts and the same `show` and `hide` calls. The [example checks](https://github.com/crazycodeboy/react-native-splash-screen/pull/691/checks) exercise the packaged files on RN 0.81.0 and 0.89.0.
 
 ### 3.3.3 · Android window cleanup and iOS startup
 

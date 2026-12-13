@@ -56,11 +56,13 @@ npm run ios
 应用启动时，原生代码负责显示启动屏。第一个可操作的 React 页面挂载后，JS 调用 `hide()` 让启动屏消失。两边都配好再运行，以免一直停在启动画面。
 
 ```sh
-npm install react-native-splash-screen@3.3.3
+npm install react-native-splash-screen
 npm ls react-native-splash-screen --depth=0
 ```
 
-看到 `react-native-splash-screen@3.3.3` 表示依赖已安装。已启用自动链接的项目由 React Native 注册模块，iOS 构建前还需安装 Pods。原生改动后要重新构建应用，单靠刷新 JS 不会生效。 [查看升级说明](#升级)
+看一下 `react-native-splash-screen` 后面的版本号。从 3.3.4 起，安装包里自带两份启动屏模板。把需要的文件复制到应用中再修改。使用更早的版本时，也可以直接用下文的 XML 和 XIB 下载链接。
+
+已启用自动链接的项目由 React Native 注册模块，iOS 构建前还需安装 Pods。原生改动后要重新构建应用，单靠刷新 JS 不会生效。[查看升级说明](#升级)
 
 <details>
 <summary>未启用自动链接的旧版项目</summary>
@@ -106,7 +108,9 @@ pod 'react-native-splash-screen', :path => '../node_modules/react-native-splash-
 
 ### Android 启动布局
 
-在应用中创建 `android/app/src/main/res/layout/launch_screen.xml`。没有 `layout` 目录时先创建。下面的[示例布局](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/launch_screen.xml)可以直接使用，无需额外图片。
+将 `node_modules/react-native-splash-screen/examples/launch_screen.xml` 复制到 `android/app/src/main/res/layout/launch_screen.xml`。没有 `layout` 目录时先创建。目标文件已存在时，请保留原有设计。
+
+如果安装包里没有这个文件，在目标位置新建同名文件，填入下方 XML 即可，无需额外图片。
 
 ```xml
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -168,7 +172,7 @@ protected void onCreate(Bundle savedInstanceState) {
 
 在 Xcode 中打开应用工程。如果 CocoaPods 已生成 `.xcworkspace`，请打开它。以下示例适用于单窗口应用。
 
-1. 打开 [LaunchScreen.xib 示例](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/LaunchScreen.xib)，点击 **Download raw file**。把文件保存到应用的 iOS 源码目录，文件名保持为 `LaunchScreen.xib`。
+1. 将 `node_modules/react-native-splash-screen/examples/LaunchScreen.xib` 复制到应用的 iOS 源码目录，与代理文件放在一起。已有单根视图的同名 XIB 时可沿用。旧版本可打开 [LaunchScreen.xib 示例](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/LaunchScreen.xib)，点击 **Download raw file** 下载。
 2. 在 Xcode 中将文件加入应用 target。在 **Target Membership** 中勾选应用，确认 **Build Phases → Copy Bundle Resources** 里只有一条对应记录。将 **Launch Screen File** 设为 `LaunchScreen`。
 3. 如果应用已有 `LaunchScreen.storyboard`，切换到此 XIB 时取消旧文件的应用 target 勾选。`showSplash` 需要实际的 XIB 文件。下方 Swift 和 Objective-C 选一种即可。
 
@@ -276,6 +280,10 @@ export default function App() {
 使用 3.3.0 时，可能看到 `react-native-splash-screen → appcompat-v7 → support-compat` 这条依赖链。3.3.1 会在 `android.useAndroidX=true` 时选择 AndroidX AppCompat，并为旧项目保留 Support Library。如果还有其他库引入 `support-compat`，请逐条检查。相关案例见 [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) 和 [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672)。
 
 ## 升级
+
+### 3.3.4 · 安装包自带启动屏模板
+
+安装依赖后即可直接复制 Android XML 和 iOS XIB。已接入的项目可以保留自定义布局，原有的 `show`、`hide` 调用无需修改。[示例测试](https://github.com/crazycodeboy/react-native-splash-screen/pull/691/checks)在 RN 0.81.0 和 0.89.0 上使用包内的模板。
 
 ### 3.3.3 · Android 启动窗口清理与 iOS 启动保护
 

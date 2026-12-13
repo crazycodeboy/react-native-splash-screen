@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/modern-examples.yml'
+      - '.npmignore'
       - 'examples/**'
       - 'android/**'
       - 'ios/**'
@@ -37,7 +38,7 @@ jobs:
         with:
           node-version: 24.18.0
           package-manager-cache: false
-      - name: Install the checkout on 0.89 or the npm control on 0.81
+      - name: Install the candidate archive with its Android and iOS layouts
         env:
           RN_VERSION: ${{ matrix.react-native }}
         run: |
@@ -59,7 +60,7 @@ jobs:
           trap 'timeout 10 adb -e logcat -d -s AndroidRuntime:E ReactNativeJS:V' ERR
           bash tests/modern-examples/android.sh
           python3 tests/android-release/smoke.py
-      - name: Test the Swift launch overlay on an iOS simulator
+      - name: Test iOS taps, resume and Swift overlay removal on a simulator
         if: runner.os == 'macOS'
         env:
           RN_VERSION: ${{ matrix.react-native }}

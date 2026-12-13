@@ -58,9 +58,9 @@ npm run ios
 | React Native | Library source | Android SDK Platform / Build-Tools | iOS test environment |
 | --- | --- | --- | --- |
 | 0.89.0 (default) | Local `npm pack` archive of this checkout | 37 / 37.0.0 | Xcode 26 · SceneDelegate |
-| 0.81.0 (upgrade comparison) | Published 3.3.2 from npm | 36 / 36.0.0 | Xcode 16.4 · AppDelegate |
+| 0.81.0 (upgrade comparison) | Local `npm pack` archive of this checkout | 36 / 36.0.0 | Xcode 16.4 · AppDelegate |
 
-Run `npm ls react-native react-native-splash-screen --depth=0` in the generated app. The default demo installs a snapshot of this checkout. To test later changes, generate a fresh app in a new folder. Do not install the npm release over the snapshot.
+Run `npm ls react-native react-native-splash-screen --depth=0` in the generated app. Both demos use the same checkout and copy the layouts from its npm archive. To test later changes, generate a fresh app in a new folder. Keep the 0.81.0 template for reproducing older environments. Use the default demo for new projects.
 
 To reproduce older projects like [#674](https://github.com/crazycodeboy/react-native-splash-screen/issues/674), run `node examples/create.mjs ../SplashControl 0.81.0` from the checkout. Continue from `npm install --ignore-scripts` in `SplashControl` using the second row above. On iOS, the older template’s `fmt` dependency [fails to compile on Xcode 26](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616). Both demos use `com.helloworld` on Android. Use separate emulators to keep both installed.
 
@@ -93,7 +93,7 @@ In [App.js](App.js), the first usable screen calls `SplashScreen.hide()` after m
 
 ## What CI exercises
 
-The [example checks](../.github/workflows/modern-examples.yml) generate disposable apps using both library sources. On Android, CI builds the unmodified demo, checks **Welcome home**, taps once, resumes and taps again. It then rebuilds with the [regression fixture](../tests/android-release) to exercise a second show, one hide and Activity recreation. On iOS, CI instruments the Swift call and verifies that the added view leaves the window on a simulator. The regression checks require Fabric. See also the [legacy Android test](../.github/workflows/android-release.yml).
+The [example checks](../.github/workflows/modern-examples.yml) generate both apps from the candidate archive. Android and iOS each check **Welcome home**, tap once, resume and tap again. Android then rebuilds with the [regression fixture](../tests/android-release) to exercise a second show, one hide and Activity recreation. On iOS, CI also instruments the Swift call to check that the added view leaves the window. The regression checks require Fabric. See also the [legacy Android test](../.github/workflows/android-release.yml).
 
 ## 中文
 
@@ -143,9 +143,9 @@ npm run ios
 
 ### 对照源码
 
-在生成的项目里执行 `npm ls react-native react-native-splash-screen --depth=0` 查看版本。默认是 RN 0.89.0 和当前仓库的本地打包快照。源码改动后需在新目录重新生成。无需再手动安装 npm 上的版本。
+在生成的项目里执行 `npm ls react-native react-native-splash-screen --depth=0` 查看版本。两个示例都使用当前仓库的本地打包快照，并从包中复制启动屏模板。源码改动后需在新目录重新生成。新项目请优先使用默认的 RN 0.89.0 示例。
 
-如需复现旧项目问题，可从仓库根目录运行 `node examples/create.mjs ../SplashControl 0.81.0`，然后进入 `SplashControl`，从 `npm install --ignore-scripts` 这一步继续。该对照组安装的是 npm 上的 3.3.2。
+如需复现旧项目问题，可从仓库根目录运行 `node examples/create.mjs ../SplashControl 0.81.0`，然后进入 `SplashControl`，从 `npm install --ignore-scripts` 这一步继续。
 
 - **Android** · RN 0.81.0 的编译配置是 SDK Platform 36 和 Build-Tools 36.0.0。两个示例的包名都是 `com.helloworld`，需要共存时请用两个模拟器。
 - **iOS** · 对照组使用 Xcode 16.4，旧模板的 `fmt` 依赖在 [Xcode 26 上编译失败](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616)。
