@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="286" height="50" viewBox="0 0 286 50" role="img" aria-labelledby="title">
-  <title id="title">npm 累计下载超过 4200 万次，截至 2026 年 12 月 12 日</title>
+  <title id="title">npm 累计下载超过 4200 万次</title>
   <defs>
     <linearGradient id="sky" x2="1" y2=".3">
       <stop stop-color="#0d3850"/><stop offset=".42" stop-color="#101e46"/><stop offset="1" stop-color="#28234e"/>
@@ -24,8 +24,7 @@
     <circle cx="9.6" cy="-15.4" r="1.8" fill="#7bffe6"/>
   </g>
   <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif">
-    <text x="47" y="22" font-size="15.5" font-weight="700" fill="#fff">npm 累计下载</text>
-    <text x="47" y="38" font-size="11.6" font-weight="600" fill="#9feee0">2016.09 – 2026.12</text>
+    <text x="110" y="31" text-anchor="middle" font-size="17.5" font-weight="700" fill="#fff">npm 累计下载</text>
     <text x="237" y="32" text-anchor="middle" font-weight="800" fill="#111d3c"><tspan font-size="20">4200</tspan><tspan font-size="15" dx="1">万</tspan><tspan font-size="18">+</tspan></text>
   </g>
 </svg>
