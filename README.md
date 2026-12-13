@@ -248,22 +248,9 @@ Add a color called `primary_dark` in `app/src/main/res/values/colors.xml`
 ```
 
 
-**Optional steps：**
+**A white flash or an Android 8.0 startup crash**
 
-If you want the splash screen to be transparent, follow these steps.
-
-Open `android/app/src/main/res/values/styles.xml` and add `<item name="android:windowIsTranslucent">true</item>` to the file. It should look like this:
-
-```xml
-<resources>
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <!-- Customize your theme here. -->
-        <!--设置透明背景-->
-        <item name="android:windowIsTranslucent">true</item>
-    </style>
-</resources>
-```
+Match the window background to the launch layout and first screen. On Android 8.0, a translucent Activity with a fixed orientation can [crash at launch](https://github.com/crazycodeboy/react-native-splash-screen/issues/224). If the theme sets `android:windowIsTranslucent`, remove it and cold-start on the affected device. For landscape, keep the default layout and provide a second `res/layout-land/launch_screen.xml`.
 
 **To learn more see [examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)**
 

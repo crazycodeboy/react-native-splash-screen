@@ -226,23 +226,9 @@ return ready;
 </LinearLayout>
 ```
 
-**另外:**
+**启动时短暂白屏或 Android 8.0 崩溃**
 
-你也可以启用app主题透明选项来解决在APP启动时因主题原因导致的短暂白屏的问题,具体步骤如下:
-
-打开 `android/app/src/main/res/values/styles.xml`文件,添加 `<item name="android:windowIsTranslucent">true</item>`,如下 :
-
-```xml
-<resources>
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <!-- Customize your theme here. -->
-        <!--设置透明背景-->
-        <item name="android:windowIsTranslucent">true</item>
-    </style>
-</resources>
-```
-
+让窗口背景、启动布局和首屏使用一致的背景色。在 Android 8.0 上，方向固定的 Activity 配合透明窗口可能导致[启动崩溃](https://github.com/crazycodeboy/react-native-splash-screen/issues/224)。如果主题中添加过 `android:windowIsTranslucent`，请先移除该设置，在原设备上冷启动验证。横屏可以使用同名的 `res/layout-land/launch_screen.xml`，同时保留默认布局。
 
 **更详细的介绍，可以查看 [examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)**
 
