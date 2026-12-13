@@ -1,9 +1,6 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/f72681bf202cffe2cd3b2fe399481cc1b5b97a9a/screenshot/readme/sunrise.webp" width="76" align="middle" alt="">
-  React Native Splash Screen
-</h1>
+<h1 align="center"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/sunrise.webp" width="60" align="middle" alt="">React Native Splash Screen</h1>
 
-<p align="center">让 Android 和 iOS 启动屏在首个页面就绪后消失。</p>
+<p align="center">在 Android 和 iOS 上，首屏就绪后再隐藏启动屏。</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/react-native-splash-screen"><img src="https://img.shields.io/npm/v/react-native-splash-screen.svg?color=f48924" alt="npm 最新版本"></a>
@@ -11,10 +8,13 @@
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/modern-examples.yml"><img src="https://img.shields.io/github/actions/workflow/status/crazycodeboy/react-native-splash-screen/modern-examples.yml?event=pull_request&amp;label=examples" alt="Android 和 iOS 示例检查"></a>
 </p>
 
-![示例启动时显示 Hello，进入 Welcome home 后点击按钮，计数从 Taps 0 变为 Taps 1。](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/f72681bf202cffe2cd3b2fe399481cc1b5b97a9a/screenshot/readme/first-tap.webp)
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/first-tap-mobile.webp">
+  <img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/first-tap.webp" alt="示例启动时显示 Hello，进入 Welcome home 后点击按钮，计数从 Taps 0 变为 Taps 1。">
+</picture>
 
 <p align="center">
-  作者 <a href="https://github.com/crazycodeboy">@crazycodeboy</a> &nbsp; · &nbsp; <a href="https://github.com/crazycodeboy/react-native-splash-screen">在 GitHub 上收藏</a>
+  作者 <a href="https://github.com/crazycodeboy">@crazycodeboy</a> &nbsp; · &nbsp; <a href="https://github.com/crazycodeboy/react-native-splash-screen">Star 收藏项目</a>
 </p>
 
 <a name="从这里开始"></a>
@@ -22,17 +22,15 @@
 
 ## 快速接入
 
-在应用根目录（`package.json` 所在目录）安装。[使用 Expo？](#原生配置)
-
 ```sh
 npm install react-native-splash-screen
 ```
 
-[Android 配置](#android-启动布局) · [iOS 配置](#ios) · [运行示例](#演示) · [English](./README.md)
+[Android](#android-启动布局) · [iOS](#ios) · [Expo](#原生配置) · [运行示例](#演示) · [English](./README.md)
 
 ## 工作原理
 
-![原生启动屏覆盖在 React 页面上，调用 SplashScreen.hide() 后移除覆盖层。](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/f72681bf202cffe2cd3b2fe399481cc1b5b97a9a/screenshot/readme/how-it-works.webp)
+![原生启动屏覆盖在 React 页面上，调用 SplashScreen.hide() 后移除覆盖层。](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/how-it-works.webp)
 
 原生代码在 JS 加载时显示启动屏。完成平台配置后，在首个可操作的页面[调用 `SplashScreen.hide()`](#使用说明)。如果加载失败，也要在错误页隐藏启动屏，让用户能点按重试。
 
@@ -45,7 +43,7 @@ npm install react-native-splash-screen
 
 本指南适用于有 `android/` 或 `ios/` 目录的项目。Expo Go 无法加载这个原生模块。Expo 项目需要[开发构建](https://docs.expo.dev/develop/development-builds/introduction/)和相应的原生配置。
 
-改动原生工程前，先确认应用能正常运行。按[快速接入](#快速接入)安装后，运行以下命令核对版本。
+改动前先确认应用能正常运行。在应用根目录（`package.json` 所在目录）执行[安装命令](#快速接入)，然后核对版本。
 
 ```sh
 npm ls react-native-splash-screen --depth=0

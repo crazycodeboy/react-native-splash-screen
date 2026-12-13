@@ -1,7 +1,4 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/f72681bf202cffe2cd3b2fe399481cc1b5b97a9a/screenshot/readme/sunrise.webp" width="76" align="middle" alt="">
-  React Native Splash Screen
-</h1>
+<h1 align="center"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/sunrise.webp" width="60" align="middle" alt="">React Native Splash Screen</h1>
 
 <p align="center">Keep the splash visible on Android and iOS until your first screen is ready.</p>
 
@@ -11,7 +8,10 @@
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/modern-examples.yml"><img src="https://img.shields.io/github/actions/workflow/status/crazycodeboy/react-native-splash-screen/modern-examples.yml?event=pull_request&amp;label=examples" alt="Android and iOS example checks"></a>
 </p>
 
-![The demo opens with Hello, reveals Welcome home, then registers the first tap as Taps 0 changes to Taps 1.](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/f72681bf202cffe2cd3b2fe399481cc1b5b97a9a/screenshot/readme/first-tap.webp)
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/first-tap-mobile.webp">
+  <img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/first-tap.webp" alt="The demo opens with Hello, reveals Welcome home, then registers the first tap as Taps 0 changes to Taps 1.">
+</picture>
 
 <p align="center">
   Built by <a href="https://github.com/crazycodeboy">@crazycodeboy</a> &nbsp; · &nbsp; <a href="https://github.com/crazycodeboy/react-native-splash-screen">Star on GitHub</a>
@@ -22,17 +22,15 @@
 
 ## Quick start
 
-Install from your app’s root, next to `package.json`. [Using Expo?](#native-setup)
-
 ```sh
 npm install react-native-splash-screen
 ```
 
-[Android setup](#android-launch-layout) · [iOS setup](#ios) · [Run the demo](#examples) · [中文](./README.zh.md)
+[Android](#android-launch-layout) · [iOS](#ios) · [Expo](#native-setup) · [Run demo](#examples) · [中文](./README.zh.md)
 
 ## How it works
 
-![The native splash covers the React screen until SplashScreen.hide() removes the overlay.](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/f72681bf202cffe2cd3b2fe399481cc1b5b97a9a/screenshot/readme/how-it-works.webp)
+![The native splash covers the React screen until SplashScreen.hide() removes the overlay.](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/how-it-works.webp)
 
 Native code shows the splash while JavaScript loads. Once your first screen is usable, [call `SplashScreen.hide()`](#usage). If loading fails, hide the splash on the error screen so the user can retry.
 
@@ -45,7 +43,7 @@ Native code shows the splash while JavaScript loads. Once your first screen is u
 
 This guide assumes an `android/` or `ios/` project folder. Expo Go cannot load this native module. Expo projects need a [development build](https://docs.expo.dev/develop/development-builds/introduction/) with native configuration.
 
-Make sure your app runs before editing the native project. After [installing the package](#quick-start), check the version.
+Make sure your app runs before making changes. Run the [install command](#quick-start) from the app root, next to `package.json`, then check the version.
 
 ```sh
 npm ls react-native-splash-screen --depth=0
