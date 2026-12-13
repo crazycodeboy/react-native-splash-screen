@@ -17,7 +17,7 @@ This guide uses a React Native CLI project with native folders. Expo Go cannot l
 
 Use Git, Node 24, npm and tar. Set up [the native tools](https://reactnative.dev/docs/set-up-your-environment) for one platform. For Android, start an emulator in Android Studio with JDK 17, SDK Platform 37 and Build-Tools 37.0.0 installed. For iOS, use macOS with Xcode 26, an iPhone simulator and CocoaPods.
 
-**Terminal 1** · From an empty folder, create a ready-to-run app and start Metro, the JavaScript server. Leave it running.
+**Terminal 1** · From an empty folder, run each line in order. If a step fails, stop there and check the [demo guide](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples#if-you-get-stuck). Leave Metro, the JavaScript server, running after the last command.
 
 ```sh
 git clone --depth 1 https://github.com/crazycodeboy/react-native-splash-screen.git rnss-guide
@@ -50,6 +50,8 @@ Look for **Welcome home**. Tap **Taps 0** and expect **Taps 1**. Go to the home 
 ## Installation
 
 The remaining steps apply to **your own app**. Run it once before changing anything. Use the folder that contains `package.json` and the `android/` or `ios/` project as your working directory.
+
+The native code shows the splash while JavaScript loads. Your first usable React screen calls `hide()` to reveal the app. Complete both parts before testing.
 
 ```sh
 npm install react-native-splash-screen@3.3.3

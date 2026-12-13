@@ -19,7 +19,7 @@
 
 准备 Git、Node 24、npm 和 tar，按[环境搭建指南](https://reactnative.dev/docs/set-up-your-environment)配置一个平台即可。Android 请在 Android Studio 中安装 SDK Platform 37 和 Build-Tools 37.0.0，配置 JDK 17 并启动模拟器。iOS 需要 macOS、Xcode 26、iPhone 模拟器和 CocoaPods。
 
-**终端 1** · 在一个空文件夹中执行以下命令，生成已配置好的应用并启动 Metro。Metro 用来提供 JS 代码，请保持这个终端运行。
+**终端 1** · 在空文件夹中逐行执行以下命令。如果某一步报错，先停下来查看[示例常见问题](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples#常见问题)。最后一条命令会启动 Metro，为应用提供 JS 代码，请保持这个终端运行。
 
 ```sh
 git clone --depth 1 https://github.com/crazycodeboy/react-native-splash-screen.git rnss-guide
@@ -52,6 +52,8 @@ npm run ios
 ## 安装说明
 
 以下步骤用于**你自己的项目**。改动前先确认原应用能跑起来。项目根目录指同时包含 `package.json` 和 `android/` 或 `ios/` 的目录。
+
+应用启动时，原生代码负责显示启动屏。第一个可操作的 React 页面挂载后，JS 调用 `hide()` 让启动屏消失。两边都配好再运行，以免一直停在启动画面。
 
 ```sh
 npm install react-native-splash-screen@3.3.3

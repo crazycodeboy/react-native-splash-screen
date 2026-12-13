@@ -8,7 +8,7 @@ This demo generates a complete React Native CLI app from a checksum-verified Com
 
 Use Git, Node 24, npm and tar. Follow the [environment guide](https://reactnative.dev/docs/set-up-your-environment) for **one** platform.
 
-- **Android** — Use JDK 17. In Android Studio → SDK Manager install Android SDK Platform 37 and Build-Tools 37.0.0. Start an emulator in Device Manager. Run `adb devices` and look for one emulator marked `device`. The build SDK and the emulator can differ. CI runs on Android 15 (API 35).
+- **Android** — Use JDK 17. In Android Studio → SDK Manager install Android SDK Platform 37 and Build-Tools 37.0.0 for the default app. Enable **Show Package Details** to select a specific version. Start an emulator in Device Manager. Run `adb devices` and look for one emulator marked `device`. The build SDK and the emulator can differ. CI runs on Android 15 (API 35).
 - **iOS** — Use a Mac with Xcode 26, an installed iPhone simulator runtime and CocoaPods. Run `pod --version` to check the command is available.
 
 **Terminal 1** · Start in an empty directory. If you already have the repository, open its root and skip the first two lines. The generator lives in the repository. Choose a new destination alongside the checkout to keep Metro from scanning both projects.
@@ -55,14 +55,14 @@ npm run ios
 
 ## Which version is running?
 
-| React Native | Library source | Purpose |
-| --- | --- | --- |
-| 0.89.0 (default) | Local `npm pack` archive of this checkout | Check startup with AGP 9 on Android and SceneDelegate on iOS. |
-| 0.81.0 | Published 3.3.2 from npm | Keep a fixed baseline for the older template. |
+| React Native | Library source | Android SDK Platform / Build-Tools | iOS test environment |
+| --- | --- | --- | --- |
+| 0.89.0 (default) | Local `npm pack` archive of this checkout | 37 / 37.0.0 | Xcode 26 · SceneDelegate |
+| 0.81.0 (upgrade comparison) | Published 3.3.2 from npm | 36 / 36.0.0 | Xcode 16.4 · AppDelegate |
 
 Run `npm ls react-native react-native-splash-screen --depth=0` in the generated app. The default demo installs a snapshot of this checkout. To test later changes, generate a fresh app in a new folder. Do not install the npm release over the snapshot.
 
-To compare with the version in [#674](https://github.com/crazycodeboy/react-native-splash-screen/issues/674), generate a separate control with `node examples/create.mjs ../SplashControl 0.81.0` from the checkout. This older version is for reproducing upgrade issues. Use Xcode 16.4 for the 0.81.0 control. Its `fmt` dependency [fails to compile on Xcode 26](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616). Both demos use `com.helloworld` on Android. Use separate emulators to keep both installed.
+To reproduce older projects like [#674](https://github.com/crazycodeboy/react-native-splash-screen/issues/674), run `node examples/create.mjs ../SplashControl 0.81.0` from the checkout. Continue from `npm install --ignore-scripts` in `SplashControl` using the second row above. On iOS, the older template’s `fmt` dependency [fails to compile on Xcode 26](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616). Both demos use `com.helloworld` on Android. Use separate emulators to keep both installed.
 
 [AGP 9 dropped support for the old default ProGuard file](https://developer.android.com/build/releases/agp-9-0-0-release-notes). The [0.89.0 build with the published 3.3.1 package](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663) fails during library configuration. This checkout selects `proguard-android-optimize.txt` and keeps library minification off.
 
@@ -101,7 +101,7 @@ The [example checks](../.github/workflows/modern-examples.yml) generate disposab
 
 准备 Git、Node 24、npm 和 tar。按[环境指南](https://reactnative.dev/docs/set-up-your-environment)配置一个平台即可。
 
-- **Android** · 使用 JDK 17，在 Android Studio 的 SDK Manager 中安装 SDK Platform 37 和 Build-Tools 37.0.0。在 Device Manager 中启动一个模拟器，执行 `adb devices`，确认状态为 `device`。编译用的 SDK 和模拟器版本可以不同，自动化测试用的是 Android 15（API 35）。
+- **Android** · 默认示例使用 JDK 17，在 Android Studio 的 SDK Manager 中勾选 **Show Package Details**，安装 SDK Platform 37 和 Build-Tools 37.0.0。在 Device Manager 中启动一个模拟器，执行 `adb devices`，确认状态为 `device`。编译用的 SDK 和模拟器版本可以不同，自动化测试用的是 Android 15（API 35）。
 - **iOS** · 需要 Mac、Xcode 26、iPhone 模拟器运行时及 CocoaPods。执行 `pod --version` 确认安装成功。
 
 **终端 1** · 在空目录执行下列命令。如果已克隆仓库，请在仓库根目录跳过前两行。`examples/create.mjs` 只在源码仓库里。把应用放在仓库外的同级目录，避免 Metro 同时扫描两个项目。
@@ -145,7 +145,12 @@ npm run ios
 
 在生成的项目里执行 `npm ls react-native react-native-splash-screen --depth=0` 查看版本。默认是 RN 0.89.0 和当前仓库的本地打包快照。源码改动后需在新目录重新生成。无需再手动安装 npm 上的版本。
 
-如需复现旧项目问题，可从仓库根目录运行 `node examples/create.mjs ../SplashControl 0.81.0`，后续命令改在 `SplashControl` 中执行。该对照组使用已发布的 3.3.2，iOS 请用 Xcode 16.4。两个示例的 Android 包名都是 `com.helloworld`，需要共存时请用两个模拟器。
+如需复现旧项目问题，可从仓库根目录运行 `node examples/create.mjs ../SplashControl 0.81.0`，然后进入 `SplashControl`，从 `npm install --ignore-scripts` 这一步继续。该对照组安装的是 npm 上的 3.3.2。
+
+- **Android** · RN 0.81.0 的编译配置是 SDK Platform 36 和 Build-Tools 36.0.0。两个示例的包名都是 `com.helloworld`，需要共存时请用两个模拟器。
+- **iOS** · 对照组使用 Xcode 16.4，旧模板的 `fmt` 依赖在 [Xcode 26 上编译失败](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616)。
+
+### 原生入口
 
 - Android 在 `MainActivity.kt` 中显示启动屏，保留模板原有的 React 代理。
 - iOS 的 RN 0.81.0 模板在 `AppDelegate.swift` 中启动，0.89.0 模板在 `SceneDelegate.swift` 中启动。在创建窗口的代理中调用[Swift 示例](#native-entry-points)，使用已加入应用资源的单根视图 XIB。这样启动回调可以直接返回。不要再叠加调用会等待 JS 的 `show()`。
