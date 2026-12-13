@@ -7,21 +7,21 @@ Keep the launch screen visible on Android and iOS until your React Native app ha
 
 [中文说明](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Compatibility](#compatibility) · [iOS Swift](#swift-setup) · [Android build errors](#android-build-fails-after-a-react-native-upgrade) · [Installation](#installation) · [Usage](#usage) · [Testing](#testing) · [Troubleshooting](#troubleshooting)
 
-## Android splash screen stuck after hide()?
+## 3.3.3 · Android window cleanup and iOS startup
 
-**[3.3.2](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.2) fixes the AGP 9 build failure caused by the old default ProGuard file.** If you hit this error on 3.3.1 while upgrading to RN 0.89, update the package and rebuild.
+**Android** now dismisses the splash dialog when its Activity is destroyed, even if JS never called `hide()`. If Android rejects the window token, startup continues without that dialog.
 
-This release includes the [3.3.1 fixes](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1). One `hide()` clears repeated calls to `show()` on the same Activity. AndroidX apps avoid the legacy Support Library dependency through this package, and the library declares its AGP 8 namespace.
+**iOS** now stops waiting after about two seconds in the legacy `[RNSplashScreen show]` call. Slow launches may reveal the app background earlier. To keep an overlay until the first screen is ready, use [the XIB setup](#swift-setup) and call `hide()` from JS.
 
 ```sh
-npm install react-native-splash-screen@3.3.2
+npm install react-native-splash-screen@3.3.3
 ```
 
-1. If you use `patch-package`, remove only the changes covered by this release. Rebuild the native Android app.
+1. Remove only the patches covered by this release. If you use CocoaPods, run `pod install` in `ios/`. Rebuild the native app.
 2. Cold-start a release build and tap a button on the first screen. Send the app to the background, return and tap again.
 3. Staying on 3.3.0? Keep one `SplashScreen.show(this)` before `super.onCreate(...)` in `MainActivity.onCreate`. Remove the extra JS `show()`. Call `SplashScreen.hide()` once the first screen or a fallback is ready.
 
-[Case study · Why a rendered screen ignored taps](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md)
+[Diagnose a stuck launch](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/launch-checks.md) · [Why a rendered Android screen ignored taps](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md)
 
 If you see two **successive** splash screens on Android 12+, check the [system splash screen and launch theme](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate). A second call to `hide()` cannot change the system launch screen.
 
@@ -33,12 +33,11 @@ These are release-build observations for specific configurations. The Android ch
 
 | Environment | Library source | Result |
 | --- | --- | --- |
-| RN 0.75.4 · Android 15 legacy | Checkout archive | [Cold launch, tap, resume and Activity recreation passed](#android-release-test) |
-| RN 0.81.0 · Android 15 Fabric | npm 3.3.1 | [A tap reached the app after two shows and one hide](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615695) |
-| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.1 | [Swift AppDelegate attached the view and JS removed it](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49010093534/job/150746895101) |
-| RN 0.89.0 · iOS 26.4.1 Fabric | npm 3.3.1 | [Swift SceneDelegate attached the view and JS removed it](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615682) |
-| RN 0.89.0 · Android AGP 9.2.1 | npm 3.3.1 | [Build fails on the old default ProGuard file](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663). See [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682). |
-| RN 0.89.0 · Android 15 Fabric | [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) checkout archive | [Build, tap, resume and recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614932) |
+| RN 0.75.4 · Android 15 legacy | Commit `815ff37` | [Cold launch, tap, resume and Activity recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49055304421/job/150895344649) |
+| RN 0.81.0 · Android 15 Fabric | npm 3.3.2 | [A tap reached the app after two shows and one hide](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018047423/job/150772762519) |
+| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.2 | [Swift AppDelegate attached the view and JS removed it](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018047423/job/150772762602) |
+| RN 0.89.0 · Android 15 Fabric | #687 checkout | [Build, tap, resume and recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018534819/job/150891560642) |
+| RN 0.89.0 · iOS Fabric | #686 checkout | [Swift overlay removed. A separate launch without JS returned from legacy show in 2.014 s](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49019575954/job/150777718066) |
 
 ### Android build fails after a React Native upgrade
 
@@ -46,7 +45,7 @@ These are release-build observations for specific configurations. The Android ch
 | --- | --- |
 | `Duplicate class android.support.v4…` in `support-compat` and `androidx.core` | Run the command below to find which dependency pulls in the old Support Library. |
 | `Namespace not specified` for `:react-native-splash-screen` | Check the library's `android/build.gradle`. [AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) needs the module namespace `org.devio.rn.splashscreen`. Keep your app's own namespace. |
-| `proguard-android.txt` is no longer supported | If this library is the failing module, upgrade to 3.3.2 and rebuild. If another module fails, check its default file. See [AGP 9 changes](https://developer.android.com/build/releases/agp-9-0-0-release-notes). |
+| `proguard-android.txt` is no longer supported | If this library is the failing module, upgrade to 3.3.2 or later and rebuild. If another module fails, check its default file. See [AGP 9 changes](https://developer.android.com/build/releases/agp-9-0-0-release-notes). |
 
 Run this from the app's `android/` directory. On Windows, use `.\gradlew.bat` in place of `./gradlew`.
 
@@ -208,7 +207,7 @@ return ready;
 
 If your app creates its own root view, pass it to `showSplash:inRootView:` after creating it. This path returns immediately. Call `hide()` when the first screen or an error screen is ready. Do not also call `[RNSplashScreen show]`.
 
-Legacy `show` waits inside the launch delegate. In 3.3.2 this can continue indefinitely if JS never hides the splash. This branch limits that wait to roughly two seconds, so a slow app may show its background earlier. The XIB overlay has no such time limit.
+Legacy `show` waits inside the launch delegate. In 3.3.2 this can continue indefinitely if JS never hides the splash. Starting in 3.3.3 the wait lasts at most roughly two seconds, so a slow app may show its background earlier. The XIB overlay has no such time limit.
 
 ## Getting started  
 

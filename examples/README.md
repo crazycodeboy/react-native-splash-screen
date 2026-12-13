@@ -6,8 +6,8 @@ Generate an app from a checksum-verified React Native Community template. Use a 
 
 | React Native | Library source | Purpose |
 | --- | --- | --- |
-| 0.89.0 (default) | Local `npm pack` archive of this checkout | Exercise the AGP 9 fix included in 3.3.2. |
-| 0.81.0 | Published 3.3.2 from npm | Compare the latest stable package against the checkout on the newer template. |
+| 0.89.0 (default) | Local `npm pack` archive of this checkout | Check startup with AGP 9 on Android and SceneDelegate on iOS. |
+| 0.81.0 | Published 3.3.2 from npm | Keep a fixed baseline for the older template. |
 
 [AGP 9 dropped support for the old default ProGuard file](https://developer.android.com/build/releases/agp-9-0-0-release-notes). The [0.89.0 build with the published 3.3.1 package](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663) fails during library configuration. This checkout selects `proguard-android-optimize.txt` and keeps library minification off.
 
