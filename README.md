@@ -1,64 +1,55 @@
-# react-native-splash-screen
+<h1 align="center"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/sunrise.webp" width="60" align="middle" alt="">React Native Splash Screen</h1>
 
-[![npm](https://img.shields.io/npm/v/react-native-splash-screen.svg)](https://www.npmjs.com/package/react-native-splash-screen)
-[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE)
+<p align="center">Keep the splash visible on Android and iOS until your first screen is ready.</p>
 
-Keep the launch screen visible on Android and iOS until your React Native app has a screen to show.
+<p align="center">
+  <a href="https://www.npmjs.com/package/react-native-splash-screen"><img src="https://img.shields.io/npm/v/react-native-splash-screen.svg?color=f48924" alt="npm version"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/modern-examples.yml"><img src="https://img.shields.io/github/actions/workflow/status/crazycodeboy/react-native-splash-screen/modern-examples.yml?event=pull_request&amp;label=examples" alt="Android and iOS example checks"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-1478da.svg" alt="MIT license"></a>
+</p>
 
-[中文说明](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.zh.md) · [Installation](#installation) · [Compatibility](#compatibility) · [Troubleshooting](#troubleshooting) · [API](#api) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [Upgrade](#upgrade)
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/first-tap-mobile.webp">
+  <img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/first-tap.webp" alt="The demo opens with Hello, reveals Welcome home, then registers the first tap as Taps 0 changes to Taps 1.">
+</picture>
 
-## Getting started
+<p align="center">
+  Built by <a href="https://github.com/crazycodeboy">@crazycodeboy</a> · <a href="https://github.com/crazycodeboy/react-native-splash-screen">☆ Star on GitHub</a>
+</p>
 
-**New to React Native?** [Try the demo](#try-the-demo). **Already have an app?** [Install the package](#installation), configure [Android](#android-launch-layout) or [iOS](#ios), then [hide the splash from JS](#usage).
+<a name="getting-started"></a>
+<a name="installation"></a>
 
-This guide uses a React Native CLI project with native folders. Expo Go cannot load this native module. Expo projects need a [development build](https://docs.expo.dev/develop/development-builds/introduction/) and native configuration.
-
-### Try the demo
-
-Use Git, Node 24, npm and tar. Set up [the native tools](https://reactnative.dev/docs/set-up-your-environment) for one platform. For Android, start an emulator in Android Studio with JDK 17, SDK Platform 37 and Build-Tools 37.0.0 installed. For iOS, use macOS with Xcode 26, an iPhone simulator and CocoaPods.
-
-**Terminal 1** · From an empty folder, run each line in order. If a step fails, stop there and check the [demo guide](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples#if-you-get-stuck). Leave Metro, the JavaScript server, running after the last command.
-
-```sh
-git clone --depth 1 https://github.com/crazycodeboy/react-native-splash-screen.git rnss-guide
-cd rnss-guide
-node examples/create.mjs ../SplashDemo
-cd ../SplashDemo
-npm install --ignore-scripts
-npm start
-```
-
-**Terminal 2** · Open the new `SplashDemo` folder next to `rnss-guide`. Run **one** of these options.
-
-**Android**
-
-```sh
-npm run android
-```
-
-**iOS · macOS**
-
-```sh
-cd ios
-pod install
-cd ..
-npm run ios
-```
-
-Look for **Welcome home**. Tap **Taps 0** and expect **Taps 1**. Go to the home screen, reopen the app and tap again. The initial **Hello** can disappear quickly. The demo is already configured. See the [demo guide](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples) for SDK versions, setup errors and the files to compare.
-
-## Installation
-
-The remaining steps apply to **your own app**. Run it once before changing anything. Use the folder that contains `package.json` and the `android/` or `ios/` project as your working directory.
-
-The native code shows the splash while JavaScript loads. Your first usable React screen calls `hide()` to reveal the app. Complete both parts before testing.
+## Quick start
 
 ```sh
 npm install react-native-splash-screen
+```
+
+[Android](#android-launch-layout) · [iOS](#ios) · [Expo](#native-setup) · [Run demo](#examples) · [中文](./README.zh.md)
+
+## How it works
+
+![The native splash covers the React screen until SplashScreen.hide() removes the overlay.](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/how-it-works.webp)
+
+Native code shows the splash while JavaScript loads. Once your first screen is usable, [call `SplashScreen.hide()`](#usage). If loading fails, hide the splash on the error screen so the user can retry.
+
+[Why Android showed the home screen but ignored taps](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md)<br>
+[Follow @crazycodeboy](https://github.com/crazycodeboy) for React Native debugging notes.
+
+[Compatibility](#compatibility) · [Troubleshooting](#troubleshooting) · [API](#api) · [Upgrade](#upgrade) · [Releases](https://github.com/crazycodeboy/react-native-splash-screen/releases)
+
+## Native setup
+
+This guide assumes an `android/` or `ios/` project folder. Expo Go cannot load this native module. Expo projects need a [development build](https://docs.expo.dev/develop/development-builds/introduction/) with native configuration.
+
+Make sure your app runs before making changes. Run the [install command](#quick-start) from the app root, next to `package.json`, then check the version.
+
+```sh
 npm ls react-native-splash-screen --depth=0
 ```
 
-Check the version next to `react-native-splash-screen`. Starting with 3.3.4, the package includes both starter layouts. Copy the one you need into your project before editing it. If you use an earlier version, the steps below also give you the XML and a downloadable XIB.
+Starting with 3.3.4, the package includes starter layouts for Android (XML) and iOS (XIB). Copy the one you need into your project before editing it. For older versions, the steps below include the XML and a downloadable XIB.
 
 Projects with autolinking register the module automatically. On iOS, also install Pods before building. After any native change, rebuild the app. Fast Refresh only updates JS. [Upgrading?](#upgrade)
 
@@ -99,8 +90,6 @@ pod 'react-native-splash-screen', :path => '../node_modules/react-native-splash-
 For manual Xcode linking without CocoaPods, add `node_modules/react-native-splash-screen/ios/SplashScreen.xcodeproj` to the project, then link `libSplashScreen.a` under **Build Phases → Link Binary With Libraries**. If Xcode cannot find `RNSplashScreen.h`, add `$(SRCROOT)/../node_modules/react-native-splash-screen/ios` to the app target’s **Header Search Paths**. These paths assume the Xcode project is in `ios/`.
 
 </details>
-
-### Native setup
 
 Choose [Android](#android-launch-layout) or [iOS](#ios), then continue with [JS](#usage).
 
@@ -244,8 +233,6 @@ From your app root, run `npm start` in one terminal. In a second terminal in the
 
 Fully close the app, then open it from its icon. With the sample above, tap the button and watch **0** change to **1**. Return from the background and tap again. For a network-dependent app, also try launching offline and check that the retry screen is usable.
 
-If this helped, [star the repository](https://github.com/crazycodeboy/react-native-splash-screen) to find it again and [follow @crazycodeboy](https://github.com/crazycodeboy) for React Native maintenance notes.
-
 ## Troubleshooting
 
 | Symptom | First check |
@@ -291,10 +278,12 @@ When upgrading, remove only patches covered by this release. If you use CocoaPod
 
 ## Compatibility
 
-These release builds ran on emulators and simulators. The [3.3.3 release checks](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.3) used the candidate archive on RN 0.75.4 and 0.89.0. RN 0.81.0 used the previous public version as a control.
+These checks ran on emulators and simulators. The 3.3.4 examples used the packaged XML and XIB. The [3.3.3 release checks](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.3) used the preceding npm release as a control on RN 0.81.0.
 
 | Environment | Library source | Result |
 | --- | --- | --- |
+| RN 0.89.0 · Fabric | 3.3.4 candidate | [Android taps and resume](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603196) · [iOS taps and overlay](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603400) |
+| RN 0.81.0 · Fabric | 3.3.4 candidate | [Android taps and resume](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603486) · [iOS taps and overlay](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603479) |
 | RN 0.75.4 · Android 15 legacy | 3.3.3 checkout | [Cold launch, tap, resume and Activity recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49058586111/job/150904539467) |
 | RN 0.89.0 · Android 15 Fabric | 3.3.3 checkout | [Build, tap, resume and recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903072556) |
 | RN 0.89.0 · iOS Fabric | 3.3.3 checkout | [Swift overlay removed. A separate launch without JS returned from legacy show in 2.050 s](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903116098) |
@@ -366,12 +355,43 @@ For a Jest project that uses React Native’s Babel preset, put this manual mock
 export default {show: jest.fn(), hide: jest.fn()};
 ```
 
+<a name="try-the-demo"></a>
+
 ## Examples
 
-[Run the Kotlin and Swift examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples). The two animations below show version 3.0.0. The current demo displays **Hello** followed by **Welcome home**.
+This standalone app already has the Kotlin and Swift setup. To add the library to your own app, use [Quick start](#quick-start).
 
-![react-native-splash-screen-Android](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/v3.0.0/examples/Screenshots/react-native-splash-screen-Android.gif)
-![react-native-splash-screen-iOS](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/v3.0.0/examples/Screenshots/react-native-splash-screen-iOS.gif)
+Use Git, Node 24, npm and tar. Set up [the native tools](https://reactnative.dev/docs/set-up-your-environment) for one platform. For Android, start an emulator in Android Studio with JDK 17, SDK Platform 37 and Build-Tools 37.0.0 installed. For iOS, use macOS with Xcode 26, an iPhone simulator and CocoaPods.
+
+**Terminal 1** · From an empty folder, run each line in order. If a step fails, stop there and check the [demo guide](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples#if-you-get-stuck). Leave Metro, the JavaScript server, running after the last command.
+
+```sh
+git clone --depth 1 https://github.com/crazycodeboy/react-native-splash-screen.git rnss-guide
+cd rnss-guide
+node examples/create.mjs ../SplashDemo
+cd ../SplashDemo
+npm install --ignore-scripts
+npm start
+```
+
+**Terminal 2** · Open the new `SplashDemo` folder next to `rnss-guide`. Run **one** of these options.
+
+**Android**
+
+```sh
+npm run android
+```
+
+**iOS · macOS**
+
+```sh
+cd ios
+pod install
+cd ..
+npm run ios
+```
+
+Look for **Welcome home**. Tap **Taps 0** and expect **Taps 1**. Go to the home screen, reopen the app and tap again. The initial **Hello** can disappear quickly. The demo is already configured. See the [demo guide](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples) for SDK versions, setup errors and the files to compare.
 
 ## Contribution
 
