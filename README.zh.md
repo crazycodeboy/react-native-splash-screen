@@ -11,15 +11,15 @@
 
 **Android** 销毁 Activity 时会一并关闭它的启动弹窗，即使 JS 还没来得及调用 `hide()`。如果系统拒绝窗口令牌，应用会跳过这次弹窗，继续启动。
 
-**iOS** 旧接口 `[RNSplashScreen show]` 等待约两秒后会返回。启动慢时可能提前看到应用背景。要让启动图一直显示到首屏就绪，请使用 [XIB 方式](#swift-接入)，再由 JS 调用 `hide()`。
+**iOS** 旧接口 `[RNSplashScreen show]` 会在收到隐藏信号时结束等待。若始终没有收到信号，约两秒后也会返回。慢启动时可能提前看到应用背景。要等到首屏就绪再隐藏启动图，请使用 [XIB 方式](#swift-接入)，再由 JS 调用 `hide()`。
 
 ```sh
 npm install react-native-splash-screen@3.3.3
 ```
 
-1. 只移除本次修复覆盖的补丁。使用 CocoaPods 的项目先在 `ios/` 目录执行 `pod install`，再重新构建原生应用。
-2. 用正式构建冷启动，点击首页按钮，再切到后台、返回前台并重新点击。
-3. 暂时停留在 3.3.0 时，在 `MainActivity.onCreate` 的 `super.onCreate(...)` 前保留一次 `SplashScreen.show(this)`，移除 JS 中重复的 `show()`。首页或降级页准备好后调用 `SplashScreen.hide()`。
+1. 升级时只移除本次修复覆盖的补丁。使用 CocoaPods 的项目先在 `ios/` 目录执行 `pod install`，再重新构建原生应用。
+2. 首次接入请按平台完成[原生配置](#原生配置)。Android 还需添加[启动布局](#android-启动布局)。两个平台都需要[从 JS 隐藏启动屏](#javascript)。
+3. 用正式构建冷启动，点击首页按钮，再切到后台、返回前台并重新点击。
 
 [启动故障排查](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/launch-checks.md#中文) · [技术复盘 · 首页渲染了，为什么点不动？](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md#中文)
 
@@ -29,15 +29,15 @@ npm install react-native-splash-screen@3.3.3
 
 ## 兼容性
 
-下表记录特定环境的正式构建结果。Android 模拟器上验证点击，iOS 模拟器上验证启动视图的挂载和移除。
+以下正式构建在模拟器上验证。[3.3.3 发布检查](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.3)在 RN 0.75.4 和 0.89.0 上使用候选包，RN 0.81.0 上使用上一版本作为对照。
 
 | 环境 | 安装来源 | 验证结果 |
 | --- | --- | --- |
-| RN 0.75.4 · Android 15 旧架构 | 提交 `815ff37` | [冷启动、点击、恢复和 Activity 重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49055304421/job/150895344649) |
-| RN 0.81.0 · Android 15 Fabric | npm 3.3.2 | [重复显示后隐藏一次，首页可点击](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018047423/job/150772762519) |
-| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.2 | [Swift AppDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018047423/job/150772762602) |
-| RN 0.89.0 · Android 15 Fabric | #687 源码打包 | [构建、点击、后台恢复与重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018534819/job/150891560642) |
-| RN 0.89.0 · iOS Fabric | #686 源码打包 | [Swift 启动视图移除通过。另一次未启动 JS 的冷启动中，旧接口在 2.014 秒后返回](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49019575954/job/150777718066) |
+| RN 0.75.4 · Android 15 旧架构 | 3.3.3 源码打包 | [冷启动、点击、恢复和 Activity 重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49058586111/job/150904539467) |
+| RN 0.89.0 · Android 15 Fabric | 3.3.3 源码打包 | [构建、点击、后台恢复与重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903072556) |
+| RN 0.89.0 · iOS Fabric | 3.3.3 源码打包 | [Swift 启动视图移除通过。另一次未启动 JS 的冷启动中，旧接口在 2.050 秒后返回](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903116098) |
+| RN 0.81.0 · Android 15 Fabric | npm 3.3.2 | [重复显示后隐藏一次，首页可点击](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903110751) |
+| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.2 | [Swift AppDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903073642) |
 
 ### 升级 React Native 后 Android 构建失败
 
@@ -56,11 +56,11 @@ npm install react-native-splash-screen@3.3.3
 使用 3.3.0 时，可能看到 `react-native-splash-screen → appcompat-v7 → support-compat` 这条依赖链。3.3.1 会在 `android.useAndroidX=true` 时选择 AndroidX AppCompat，并为旧项目保留 Support Library。如果还有其他库引入 `support-compat`，请逐条检查。相关案例见 [#652](https://github.com/crazycodeboy/react-native-splash-screen/issues/652) 和 [#672](https://github.com/crazycodeboy/react-native-splash-screen/issues/672)。
 
 ## 演示
-* [Examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)
+
+[运行 Kotlin 和 Swift 示例](https://github.com/crazycodeboy/react-native-splash-screen/tree/v3.3.3/examples#中文)。下方两张动图来自 3.0.0。当前示例先显示 **Hello**，然后进入 **Welcome home**。
 
 ![react-native-splash-screen-Android](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/v3.0.0/examples/Screenshots/react-native-splash-screen-Android.gif)
 ![react-native-splash-screen-iOS](https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/v3.0.0/examples/Screenshots/react-native-splash-screen-iOS.gif)
-
 
 ## 安装说明
 
@@ -79,80 +79,50 @@ npm install react-native-splash-screen
 
 可使用旧版 React Native CLI 对应的链接命令，也可以按下面的步骤手动集成。两种方法选一种即可。
 
-**Android:**
+**Android**
 
-1.在你的 android/settings.gradle 文件中添加下列代码:
-```
+1. 在 `android/settings.gradle` 中引入本库。
+
+```groovy
 include ':react-native-splash-screen'
 project(':react-native-splash-screen').projectDir = new File(rootProject.projectDir, '../node_modules/react-native-splash-screen/android')
 ```
 
-2.在你的 android/app/build.gradle 文件中添加 `:react-native-splash-screen`：
+2. 在 `android/app/build.gradle` 的 `dependencies` 中添加这一行。
 
-代码如下：
-
-```
-...
-dependencies {
-    ...
-    implementation project(':react-native-splash-screen')
-}
+```groovy
+implementation project(':react-native-splash-screen')
 ```
 
-3.更新你的MainApplication.java 文件，如下:
+3. 在 `MainApplication.java` 顶部添加以下导入，并在 `getPackages()` 返回的列表中加入 `new SplashScreenReactPackage()`。保留已有的包和宿主方法。
 
 ```java
-public class MainApplication extends Application implements ReactApplication {
-
-    private final ReactNativeHost mReactNativeHost = new ReactNativeHost(this) {
-        @Override
-        protected boolean getUseDeveloperSupport() {
-            return BuildConfig.DEBUG;
-        }
-
-        @Override
-        protected List<ReactPackage> getPackages() {
-            return Arrays.<ReactPackage>asList(
-                    new MainReactPackage(),
-            new SplashScreenReactPackage()  //添加这一句
-            );
-        }
-    };
-
-    @Override
-    public ReactNativeHost getReactNativeHost() {
-        return mReactNativeHost;
-    }
-}
+import org.devio.rn.splashscreen.SplashScreenReactPackage;
 ```
 
-**iOS:**
+**iOS**
 
-1. 在 XCode的项目导航视图中单击 `Libraries` ➜ `Add Files to [your project's name]`
-2. 将 `SplashScreen.xcodeproj`添加到你的项目中,`node_modules` ➜ `react-native-splash-screen`  ➜ `SplashScreen.xcodeproj`
+如果现有 Podfile 已提供 `React-Core`，在 `ios/Podfile` 的应用 target 内添加下列依赖，然后在 `ios/` 中运行 `pod install`。
 
-3.  在XCode中打开`Build Phases` ➜ `Link Binary With Libraries`将`libSplashScreen.a` 添加到你的项目中。
-4.  如果在使用过过程中出现 `'SplashScreen.h' file not found`问题,你可以下面的代码添加到Header Search Paths中,步骤如下:
+```ruby
+pod 'react-native-splash-screen', :path => '../node_modules/react-native-splash-screen'
+```
 
-
-选择你的项目,TARGET  → Build Settings → Search Paths → Header Search Paths 添加:
-
-      `$(SRCROOT)/../node_modules/react-native-splash-screen/ios`
-
+未使用 CocoaPods 时，可在 Xcode 项目中手动添加 `node_modules/react-native-splash-screen/ios/SplashScreen.xcodeproj`，然后在 **Build Phases → Link Binary With Libraries** 中链接 `libSplashScreen.a`。如果找不到 `RNSplashScreen.h`，在应用 target 的 **Header Search Paths** 中添加 `$(SRCROOT)/../node_modules/react-native-splash-screen/ios`。这里假设 Xcode 项目位于 `ios/`。
 
 </details>
 
 ### 原生配置
 
-**Android:**
+**Android**
 
-在 `MainActivity.kt` 中保留模板现有的 React 代理。添加以下导入，并将 `onCreate` 中的显示调用放在现有的 `super.onCreate(...)` 前面。
+先在应用中添加[启动布局](#android-启动布局)。在 `MainActivity.kt` 中保留现有 React 代理。如果已有 `onCreate`，只在原有的 `super.onCreate(...)` 前加入 `SplashScreen.show(this)` 并保留原参数。尚未重写该方法时可参考以下示例。
 
 ```kotlin
 import android.os.Bundle
 import org.devio.rn.splashscreen.SplashScreen
 
-// Inside MainActivity
+// 放在 MainActivity 类中
 override fun onCreate(savedInstanceState: Bundle?) {
     SplashScreen.show(this)
     super.onCreate(savedInstanceState)
@@ -160,6 +130,7 @@ override fun onCreate(savedInstanceState: Bundle?) {
 ```
 
 使用 `MainActivity.java` 的项目可按下面的方式接入。
+
 ```java
 import android.os.Bundle;
 import com.facebook.react.ReactActivity;
@@ -168,7 +139,7 @@ import org.devio.rn.splashscreen.SplashScreen;
 public class MainActivity extends ReactActivity {
    @Override
     protected void onCreate(Bundle savedInstanceState) {
-        SplashScreen.show(this);  // 添加这一句
+        SplashScreen.show(this);
         super.onCreate(savedInstanceState);
     }
     // ...other code
@@ -178,7 +149,7 @@ public class MainActivity extends ReactActivity {
 #### Swift 接入
 
 1. 在应用的 Objective-C 桥接头文件中加入 `#import "RNSplashScreen.h"`。在 Xcode 的 Build Settings 中确认 Objective-C Bridging Header 指向该文件。
-2. 把[单根视图的 LaunchScreen.xib](https://github.com/crazycodeboy/react-native-splash-screen/blob/2922693a5dd717152fc8c4cd966279e0be798551/examples/LaunchScreen.xib)加入应用目标和 Copy Bundle Resources。示例用它替换同名的 storyboard。此方法按名称加载 XIB。
+2. 将[单根视图的 LaunchScreen.xib](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/LaunchScreen.xib)加入应用 target 和 **Copy Bundle Resources**。替换模板中的同名 storyboard，将启动画面文件设为 `LaunchScreen`。启动视图通过名称加载 XIB。
 3. 找到创建窗口并调用 `startReactNative(...)` 的代理。RN 0.81.0 模板用 `AppDelegate.swift`，0.89.0 模板用 `SceneDelegate.swift`。在启动调用之后、代理方法返回之前添加下方代码。
 
 ```swift
@@ -207,35 +178,57 @@ return ready;
 
 ## 使用说明
 
-将 `react-native-splash-screen` 导入你的JS 文件。
+### Android 启动布局
 
+在应用中创建 `android/app/src/main/res/layout/launch_screen.xml`。没有 `layout` 目录时先创建。下面的[示例布局](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/launch_screen.xml)可以直接使用，无需额外图片。
 
-`import SplashScreen from 'react-native-splash-screen'`
-
-**Android:**
-
-创建一个名为 launch_screen.xml 的布局文件来自定义你的启动屏幕。
-
-```
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:layout_width="match_parent"
+```xml
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/launch_screen">
-</LinearLayout>
+    android:background="#14394C"
+    android:gravity="center"
+    android:text="Hello"
+    android:textColor="#F2F9F9"
+    android:textSize="32sp"
+    android:textStyle="bold" />
+```
+
+如果要使用图片，请先把 `launch_screen.png` 放在 `android/app/src/main/res/drawable/`，再将上面的布局替换为下方 XML。`centerCrop` 会保持宽高比并裁剪边缘，需要显示整张图片时可改用 `fitCenter`。
+
+```xml
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:src="@drawable/launch_screen"
+    android:scaleType="centerCrop" />
 ```
 
 **启动时短暂白屏或 Android 8.0 崩溃**
 
 让窗口背景、启动布局和首屏使用一致的背景色。在 Android 8.0 上，方向固定的 Activity 配合透明窗口可能导致[启动崩溃](https://github.com/crazycodeboy/react-native-splash-screen/issues/224)。如果主题中添加过 `android:windowIsTranslucent`，请先移除该设置，在原设备上冷启动验证。横屏可以使用同名的 `res/layout-land/launch_screen.xml`，同时保留默认布局。
 
-**更详细的介绍，可以查看 [examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)**
+**可选的自定义主题**
 
-**iOS**
+要自定义弹窗，请将下面的样式添加到 `android/app/src/main/res/values/styles.xml` 的 `<resources>` 内。请在启动布局中设置可见背景色。在 Android 15 上，[以 API 35 为目标的应用](https://developer.android.com/about/versions/15/behavior-changes-15)会绘制到状态栏下方，仅设置主题颜色无法指定状态栏背景。
 
-系统启动画面可以使用 storyboard 或 XIB。上面的 [Swift 接入](#swift-接入)示例用 XIB 在系统启动结束后继续显示同一画面。
+```xml
+<style name="SplashScreenTheme" parent="SplashScreen_SplashTheme">
+    <item name="android:colorBackground">#14394C</item>
+</style>
+```
 
-**更详细的介绍，可以查看 [examples](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/examples)**
+在 `MainActivity` 中用下面这行替换默认的 `show(this)`。
+
+```java
+SplashScreen.show(this, R.style.SplashScreenTheme, false);
+```
+
+### iOS
+
+系统启动画面可以使用 storyboard 或 XIB。要由 JS 控制启动视图的移除，请参照 [Swift 接入](#swift-接入)或 [Objective-C 接入](#objective-c-与-objective-c-接入)。这两种示例均使用 XIB。
+
+### JavaScript
 
 把下面的组件作为首页。点击按钮确认计数变化。需要等待异步数据时，请在首页或错误页准备好后再隐藏启动屏。
 
@@ -264,7 +257,7 @@ export default function Home() {
 | --- | --- |
 | `SplashScreen.show(this)` | Android 启动 Activity 中调用一次 |
 | `SplashScreen.show(this, true)` | Android 使用全屏主题 |
-| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.x 使用自定义主题，保留非全屏模式 |
+| `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.x 使用[自定义主题](#android-启动布局)，不主动请求全屏 |
 | `SplashScreen.hide()` | JavaScript 在首页或降级页准备好后调用 |
 
 JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。iOS 的启动流程不适合用来反复展示业务加载遮罩。
@@ -278,6 +271,14 @@ JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。
 [工作流](https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/android-release.yml)使用 React Native 0.75.4、Hermes 和旧架构构建 Release APK。[测试应用](https://github.com/crazycodeboy/react-native-splash-screen/tree/master/tests/android-release)在 API 35 x86_64 模拟器上刻意从 Kotlin 和 JavaScript 各调用一次 `show()`。测试看到启动屏后，通知 JS 调用一次 `hide()`，点击首页，切到后台再返回，最后重建 Activity 并重复验证。正常业务代码只需保留原生的 `show()`。
 
 请在自己的主题、设备和架构上复测。其他配置的实测结果见[兼容性](#兼容性)。
+
+### Jest
+
+使用 React Native Babel 预设的 Jest 项目可将下方模拟模块放在 `__mocks__/react-native-splash-screen.js`，在测试中调用 `jest.mock('react-native-splash-screen')`。
+
+```javascript
+export default {show: jest.fn(), hide: jest.fn()};
+```
 
 ## 贡献
 
