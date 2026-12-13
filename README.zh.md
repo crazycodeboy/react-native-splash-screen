@@ -1,6 +1,9 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/sunrise.webp" width="60" align="middle" alt="">React Native Splash Screen</h1>
 
-<p align="center">轻松管理 Android 和 iOS 启动屏，减少应用启动时的白屏闪烁。</p>
+<p align="center">
+  轻松管理 Android 和 iOS 启动屏，减少应用启动时的白屏闪烁。<br>
+  <a href="./README.md" title="Switch to English">English</a>&ensp;·&ensp;<strong>简体中文</strong>
+</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/react-native-splash-screen"><img src="https://img.shields.io/npm/v/react-native-splash-screen.svg?color=f48924" alt="npm 最新版本"></a>
@@ -31,7 +34,7 @@
 npm install react-native-splash-screen
 ```
 
-[Android](#android-启动布局) · [iOS](#ios) · [Expo](#原生配置) · [运行示例](#演示) · [English](./README.md)
+[Android](#android-启动布局) · [iOS](#ios) · [Expo](#原生配置) · [运行示例](#演示)
 
 ## 工作原理
 
