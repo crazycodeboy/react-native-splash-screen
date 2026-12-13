@@ -1,11 +1,11 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/sunrise.webp" width="60" align="middle" alt="">React Native Splash Screen</h1>
 
-<p align="center">在 Android 和 iOS 上，首屏就绪后再隐藏启动屏。</p>
+<p align="center">首屏就绪后再隐藏 Android 和 iOS 启动屏。</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/react-native-splash-screen"><img src="https://img.shields.io/npm/v/react-native-splash-screen.svg?color=f48924" alt="npm 最新版本"></a>
-  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-f65b38.svg" alt="MIT 许可证"></a>
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/modern-examples.yml"><img src="https://img.shields.io/github/actions/workflow/status/crazycodeboy/react-native-splash-screen/modern-examples.yml?event=pull_request&amp;label=examples" alt="Android 和 iOS 示例检查"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-1478da.svg" alt="MIT 许可证"></a>
 </p>
 
 <picture>
@@ -14,7 +14,7 @@
 </picture>
 
 <p align="center">
-  作者 <a href="https://github.com/crazycodeboy">@crazycodeboy</a> &nbsp; · &nbsp; <a href="https://github.com/crazycodeboy/react-native-splash-screen">Star 收藏项目</a>
+  作者 <a href="https://github.com/crazycodeboy">@crazycodeboy</a> · <a href="https://github.com/crazycodeboy/react-native-splash-screen">☆ 给项目点 Star</a>
 </p>
 
 <a name="从这里开始"></a>
