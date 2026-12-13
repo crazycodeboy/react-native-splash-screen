@@ -7,7 +7,24 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const swift = ['SceneDelegate', 'AppDelegate'].map(name => 'ios/HelloWorld/' + name + '.swift').find(existsSync);
-const source = readFileSync(swift, 'utf8');
+let source = readFileSync(swift, 'utf8');
+// On a separate cold launch, enter the legacy method immediately before
+// creating the React factory. No JS instance can end the wait early.
+if (process.env.RN_VERSION === '0.89.0') {
+  const marker = '    dependencyProvider = RCTAppDependencyProvider()';
+  assert(source.includes(marker));
+  source = source.replace(marker, `
+    let testDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    if FileManager.default.fileExists(atPath: testDir.appendingPathComponent("rnss-wait").path) {
+      let result = testDir.appendingPathComponent("rnss-elapsed")
+      try! Data("entered".utf8).write(to: result, options: .atomic)
+      let start = ProcessInfo.processInfo.systemUptime
+      RNSplashScreen.show()
+      let elapsed = ProcessInfo.processInfo.systemUptime - start
+      try! Data(String(elapsed).utf8).write(to: result, options: .atomic)
+    }
+${marker}`);
+}
 const call = 'RNSplashScreen.showSplash("LaunchScreen", inRootView: window)';
 assert(source.includes(call));
 writeFileSync(swift, source.replace(call, `
@@ -52,6 +69,30 @@ xcrun simctl launch "$udid" "$bundle"
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
     echo "Release app launched, splash attached and removed on Fabric"
+    if [[ "$RN_VERSION" == "0.89.0" ]]; then
+      xcrun simctl terminate "$udid" "$bundle"
+      mkdir -p "$container/Documents"
+      touch "$container/Documents/rnss-wait"
+      result="$container/Documents/rnss-elapsed"
+      xcrun simctl launch "$udid" "$bundle"
+      for retry in {1..30}; do
+        if [[ -f "$result" && "$(cat "$result")" != entered ]]; then
+          node -e '
+            const elapsed = Number(process.argv[1]);
+            console.log("Legacy launch returned before JS started after", elapsed, "seconds");
+            require("node:assert/strict")(elapsed >= 1.9 && elapsed < 5);
+          ' "$(cat "$result")"
+          exit 0
+        fi
+        sleep 1
+      done
+      if [[ -f "$result" ]]; then
+        echo "Legacy test entered show but recorded no return" >&2
+      else
+        echo "The second launch never reached the legacy test" >&2
+      fi
+      exit 1
+    fi
     exit 0
   fi
   sleep 1
