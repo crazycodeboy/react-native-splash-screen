@@ -14,7 +14,12 @@
 </picture>
 
 <p align="center">
-  作者 <a href="https://github.com/crazycodeboy">@crazycodeboy</a> · <a href="https://github.com/crazycodeboy/react-native-splash-screen">☆ 给项目点 Star</a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/98701c0488b224fe8890c129e7a4a3f6f36b55d8/docs/project-stats.md#github-话题排名"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/98701c0488b224fe8890c129e7a4a3f6f36b55d8/screenshot/readme/badges/splashscreen-2026-12.zh.svg" width="262" alt="GitHub splashscreen 话题，按 Star 数在 526 个仓库中排第 1，2026 年 12 月" title="在 526 个公开仓库中排第 1，查看排名依据"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/98701c0488b224fe8890c129e7a4a3f6f36b55d8/docs/project-stats.md#github-话题排名"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/98701c0488b224fe8890c129e7a4a3f6f36b55d8/screenshot/readme/badges/react-native-2026-12.zh.svg" width="262" alt="GitHub React Native 话题，按 Star 数排在前 0.2%，2026 年 12 月" title="70,138 个公开非 Fork 仓库中排第 94，查看排名依据"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/98701c0488b224fe8890c129e7a4a3f6f36b55d8/docs/project-stats.md#npm-下载量"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/98701c0488b224fe8890c129e7a4a3f6f36b55d8/screenshot/readme/badges/npm-2026-12.zh.svg" width="262" alt="npm 累计下载超过 4200 万次，截至 2026 年 12 月 12 日" title="42,964,906 次下载，查看每年数据"></a><br>
+  <a href="https://github.com/crazycodeboy" title="打开 @crazycodeboy 的 GitHub 主页，点击 Follow 关注我"><picture><source media="(max-width: 340px)" srcset="https://img.shields.io/github/followers/crazycodeboy?label=Follow&amp;style=flat&amp;labelColor=07599E&amp;color=72CFFA">
+    <img alt="Follow @crazycodeboy" src="https://img.shields.io/github/followers/crazycodeboy?label=Follow%20%40crazycodeboy&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;labelColor=07599E&amp;color=72CFFA"></picture></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen" title="在仓库顶部点 Star 收藏这个项目"><img alt="Star 收藏项目" src="https://img.shields.io/github/stars/crazycodeboy/react-native-splash-screen?label=%E2%98%85%20Star&amp;style=flat&amp;labelColor=253547&amp;color=FFD258"></a>
 </p>
 
 <a name="从这里开始"></a>
