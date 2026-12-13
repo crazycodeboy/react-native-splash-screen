@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="50" viewBox="0 0 286 50" role="img" aria-labelledby="title">
+  <title id="title">GitHub React Native 话题，按 Star 数排在前 0.2%，2026 年</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".3">
+      <stop stop-color="#0d3850"/><stop offset=".42" stop-color="#101e46"/><stop offset="1" stop-color="#28234e"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".1" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ffed9d"/><stop offset=".45" stop-color="#ffda63"/><stop offset="1" stop-color="#ffb940"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#39dabf"/><stop offset=".48" stop-color="#617fae"/><stop offset=".72" stop-color="#fff0a3"/><stop offset="1" stop-color="#ffb034"/>
+    </linearGradient>
+  </defs>
+  <rect x=".6" y=".6" width="284.8" height="48.8" rx="12" fill="url(#sky)" stroke="url(#rim)" stroke-width="1.2"/>
+  <path d="M192 1H273.5A11.5 11.5 0 0 1 285 12.5v25A11.5 11.5 0 0 1 273.5 49H176Z" fill="url(#gold)"/>
+  <path d="M192 1h11l-16 48h-11Z" fill="#fff8c5" opacity=".45"/>
+  <path d="M186 4l-14 42" stroke="#fcd983" stroke-width="1.4"/>
+  <g transform="translate(24 25)">
+    <ellipse rx="20" ry="7.2" transform="rotate(-34)" fill="none" stroke="#38e7c8" stroke-width="1.55"/>
+    <path fill="url(#gold)" d="M0-15 4.5-5 15-4 7 3.5 9 14 0 8.5-9 14-7 3.5-15-4-4.5-5Z"/>
+    <path d="M0 0V-15L-4.5-5-15-4ZM0 0 9 14 0 8.5Z" fill="#fff3b4"/>
+    <path d="M0 0 15-4 7 3.5 9 14ZM0 0-9 14-7 3.5Z" fill="#fc971d"/>
+    <circle cx="15" cy="-12" r="2" fill="#89ffea"/>
+    <path d="M-13-14v5m-2.5-2.5h5M15 8v4m-2-2h4" stroke="#fff" stroke-width="1.25" stroke-linecap="round"/>
+  </g>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="47" y="22" font-size="14.5" font-weight="700" fill="#fff">React Native 话题</text>
+    <text x="47" y="38" font-size="11.6" font-weight="600" fill="#9feee0">GitHub Stars · 2026</text>
+    <text x="237" y="32" text-anchor="middle" font-weight="800" fill="#111d3c"><tspan font-size="15.5">前</tspan><tspan font-size="20" dx="3" dy="1">0.2%</tspan></text>
+  </g>
+</svg>

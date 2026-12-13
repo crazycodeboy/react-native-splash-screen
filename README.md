@@ -14,7 +14,12 @@
 </picture>
 
 <p align="center">
-  Built by <a href="https://github.com/crazycodeboy">@crazycodeboy</a> · <a href="https://github.com/crazycodeboy/react-native-splash-screen">☆ Star on GitHub</a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#github-topic-rankings"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/splashscreen.svg" width="262" alt="#1 of 526 by stars in the GitHub splashscreen topic, 2026" title="First of 526 public repositories — see topic rankings"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#github-topic-rankings"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/react-native.svg" width="262" alt="Top 0.2% by stars in the GitHub React Native topic, 2026" title="94th of 70,138 public non-fork repositories — view the calculation"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#npm-downloads"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/npm.svg" width="262" alt="Over 42 million npm downloads" title="42,964,906 downloads — see yearly totals"></a><br>
+  <a href="https://github.com/crazycodeboy" title="Open @crazycodeboy’s profile and click Follow"><picture><source media="(max-width: 340px)" srcset="https://img.shields.io/github/followers/crazycodeboy?label=Follow&amp;style=flat&amp;labelColor=07599E&amp;color=72CFFA">
+    <img alt="Follow @crazycodeboy" src="https://img.shields.io/github/followers/crazycodeboy?label=Follow%20%40crazycodeboy&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;labelColor=07599E&amp;color=72CFFA"></picture></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen" title="Click Star at the top of the repository"><img alt="Star this project on GitHub" src="https://img.shields.io/github/stars/crazycodeboy/react-native-splash-screen?label=%E2%98%85%20Star&amp;style=flat&amp;labelColor=253547&amp;color=FFD258"></a>
 </p>
 
 <a name="getting-started"></a>
