@@ -1,11 +1,14 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/eb32285d5e3c23cb3ae3e34877fcf036ddd95180/screenshot/readme/sunrise.webp" width="60" align="middle" alt="">React Native Splash Screen</h1>
 
-<p align="center">首屏就绪后再隐藏 Android 和 iOS 启动屏。</p>
+<p align="center">轻松管理 Android 和 iOS 启动屏，减少应用启动时的白屏闪烁。</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/react-native-splash-screen"><img src="https://img.shields.io/npm/v/react-native-splash-screen.svg?color=f48924" alt="npm 最新版本"></a>
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/actions/workflows/modern-examples.yml"><img src="https://img.shields.io/github/actions/workflow/status/crazycodeboy/react-native-splash-screen/modern-examples.yml?event=pull_request&amp;label=examples" alt="Android 和 iOS 示例检查"></a>
-  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-1478da.svg" alt="MIT 许可证"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE"><picture><source media="(max-width: 370px)" srcset="https://img.shields.io/badge/MIT-1478da.svg"><img src="https://img.shields.io/badge/license-MIT-1478da.svg" alt="MIT 许可证"></picture></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen" title="在仓库顶部点 Star 收藏这个项目"><img alt="Star 收藏项目" src="https://img.shields.io/github/stars/crazycodeboy/react-native-splash-screen?label=%E2%98%85%20Star&amp;style=flat&amp;labelColor=253547&amp;color=FFD258"></a>
+  <a href="https://github.com/crazycodeboy" title="打开 @crazycodeboy 的 GitHub 主页，点击 Follow 关注我"><picture><source media="(max-width: 359px)" srcset="https://img.shields.io/github/followers/crazycodeboy?label=Follow&amp;style=flat&amp;labelColor=07599E&amp;color=72CFFA">
+    <img alt="Follow @crazycodeboy" src="https://img.shields.io/github/followers/crazycodeboy?label=Follow%20%40crazycodeboy&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;labelColor=07599E&amp;color=72CFFA"></picture></a>
 </p>
 
 <picture>
@@ -16,10 +19,7 @@
 <p align="center">
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#github-话题排名"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/splashscreen.zh.svg" width="262" alt="GitHub splashscreen 话题，按 Star 数在 526 个仓库中排第 1，2026 年" title="在 526 个公开仓库中排第 1，查看排名依据"></a>
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#github-话题排名"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/react-native.zh.svg" width="262" alt="GitHub React Native 话题，按 Star 数排在前 0.2%，2026 年" title="70,138 个公开非 Fork 仓库中排第 94，查看排名依据"></a>
-  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#npm-下载量"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/npm.zh.svg" width="262" alt="npm 累计下载超过 4200 万次" title="42,964,906 次下载，查看每年数据"></a><br>
-  <a href="https://github.com/crazycodeboy" title="打开 @crazycodeboy 的 GitHub 主页，点击 Follow 关注我"><picture><source media="(max-width: 340px)" srcset="https://img.shields.io/github/followers/crazycodeboy?label=Follow&amp;style=flat&amp;labelColor=07599E&amp;color=72CFFA">
-    <img alt="Follow @crazycodeboy" src="https://img.shields.io/github/followers/crazycodeboy?label=Follow%20%40crazycodeboy&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;labelColor=07599E&amp;color=72CFFA"></picture></a>
-  <a href="https://github.com/crazycodeboy/react-native-splash-screen" title="在仓库顶部点 Star 收藏这个项目"><img alt="Star 收藏项目" src="https://img.shields.io/github/stars/crazycodeboy/react-native-splash-screen?label=%E2%98%85%20Star&amp;style=flat&amp;labelColor=253547&amp;color=FFD258"></a>
+  <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#npm-下载量"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/npm.zh.svg" width="262" alt="npm 累计下载超过 4200 万次" title="42,964,906 次下载，查看每年数据"></a>
 </p>
 
 <a name="从这里开始"></a>
