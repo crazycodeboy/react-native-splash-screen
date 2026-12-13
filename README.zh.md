@@ -3,25 +3,25 @@
 [![npm](https://img.shields.io/npm/v/react-native-splash-screen.svg)](https://www.npmjs.com/package/react-native-splash-screen)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/LICENSE)
 
-在 Android 和 iOS 上保留启动画面，等 React Native 首屏准备好后再隐藏。
+[English guide](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.md) · React Native splash screens for Android and iOS
 
-[English](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/README.md) · [版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [兼容性](#兼容性) · [iOS Swift](#swift-接入) · [Android 构建报错](#升级-react-native-后-android-构建失败) · [安装说明](#安装说明) · [使用说明](#使用说明) · [API](#api) · [测试](#测试)
+[版本记录](https://github.com/crazycodeboy/react-native-splash-screen/releases) · [兼容性](#兼容性) · [iOS Swift](#swift-接入) · [Android 构建报错](#升级-react-native-后-android-构建失败) · [安装说明](#安装说明) · [使用说明](#使用说明) · [API](#api) · [测试](#测试)
 
-## Android 调用 hide() 后启动屏仍然不消失？
+## 3.3.3 · Android 启动窗口清理与 iOS 启动保护
 
-**[3.3.2](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.2) 修复了 AGP 9 下旧版 ProGuard 配置导致的构建失败。** 使用 3.3.1 升级 RN 0.89 时遇到这个错误，请升级本库并重新构建。
+**Android** 销毁 Activity 时会一并关闭它的启动弹窗，即使 JS 还没来得及调用 `hide()`。如果系统拒绝窗口令牌，应用会跳过这次弹窗，继续启动。
 
-本版也包含 [3.3.1](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.1) 的修复。Android 重复调用 `show()` 后只需一次 `hide()`，AndroidX 项目不再通过本库引入旧版 Support Library，并补齐了 AGP 8 要求的命名空间。
+**iOS** 旧接口 `[RNSplashScreen show]` 等待约两秒后会返回。启动慢时可能提前看到应用背景。要让启动图一直显示到首屏就绪，请使用 [XIB 方式](#swift-接入)，再由 JS 调用 `hide()`。
 
 ```sh
-npm install react-native-splash-screen@3.3.2
+npm install react-native-splash-screen@3.3.3
 ```
 
-1. 如果用过 `patch-package`，只移除本次修复覆盖的改动，保留其他定制。重新构建 Android 应用。
+1. 只移除本次修复覆盖的补丁。使用 CocoaPods 的项目先在 `ios/` 目录执行 `pod install`，再重新构建原生应用。
 2. 用正式构建冷启动，点击首页按钮，再切到后台、返回前台并重新点击。
 3. 暂时停留在 3.3.0 时，在 `MainActivity.onCreate` 的 `super.onCreate(...)` 前保留一次 `SplashScreen.show(this)`，移除 JS 中重复的 `show()`。首页或降级页准备好后调用 `SplashScreen.hide()`。
 
-[技术复盘 · 首页渲染了，为什么点不动？](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md#中文)
+[启动故障排查](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/launch-checks.md#中文) · [技术复盘 · 首页渲染了，为什么点不动？](https://github.com/crazycodeboy/react-native-splash-screen/blob/master/docs/android-startup.md#中文)
 
 如果 Android 12 及以上设备出现的是两张**先后播放**的启动画面，请检查[系统启动屏和启动主题](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate)。多调用一次 `hide()` 无法改变系统启动屏。
 
@@ -33,12 +33,11 @@ npm install react-native-splash-screen@3.3.2
 
 | 环境 | 安装来源 | 验证结果 |
 | --- | --- | --- |
-| RN 0.75.4 · Android 15 旧架构 | 源码打包 | [冷启动、点击、恢复和 Activity 重建通过](#android-正式构建测试) |
-| RN 0.81.0 · Android 15 Fabric | npm 3.3.1 | [重复显示后隐藏一次，首页可点击](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615695) |
-| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.1 | [Swift AppDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49010093534/job/150746895101) |
-| RN 0.89.0 · iOS 26.4.1 Fabric | npm 3.3.1 | [Swift SceneDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615682) |
-| RN 0.89.0 · Android AGP 9.2.1 | npm 3.3.1 | [旧版 ProGuard 配置导致构建失败](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663)，见 [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) |
-| RN 0.89.0 · Android 15 Fabric | [#682](https://github.com/crazycodeboy/react-native-splash-screen/pull/682) 源码打包 | [构建、点击、后台恢复与重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614932) |
+| RN 0.75.4 · Android 15 旧架构 | 提交 `815ff37` | [冷启动、点击、恢复和 Activity 重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49055304421/job/150895344649) |
+| RN 0.81.0 · Android 15 Fabric | npm 3.3.2 | [重复显示后隐藏一次，首页可点击](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018047423/job/150772762519) |
+| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.2 | [Swift AppDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018047423/job/150772762602) |
+| RN 0.89.0 · Android 15 Fabric | #687 源码打包 | [构建、点击、后台恢复与重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49018534819/job/150891560642) |
+| RN 0.89.0 · iOS Fabric | #686 源码打包 | [Swift 启动视图移除通过。另一次未启动 JS 的冷启动中，旧接口在 2.014 秒后返回](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49019575954/job/150777718066) |
 
 ### 升级 React Native 后 Android 构建失败
 
@@ -46,7 +45,7 @@ npm install react-native-splash-screen@3.3.2
 | --- | --- |
 | `support-compat` 和 `androidx.core` 出现 `Duplicate class android.support.v4…` | 使用下方命令检查哪个依赖引入了旧版 Support Library。 |
 | `:react-native-splash-screen` 报 `Namespace not specified` | 检查库的 `android/build.gradle`。[AGP 8](https://developer.android.com/build/releases/agp-8-0-0-release-notes#namespace-dsl) 要求库模块声明自己的命名空间 `org.devio.rn.splashscreen`。应用自身的命名空间保持不变。 |
-| `proguard-android.txt` 不再受支持 | 如果是本库报错，请升级到 3.3.2 并重新构建。如果是其他模块报错，检查它是否还在使用旧规则文件。见 [AGP 9 变更说明](https://developer.android.com/build/releases/agp-9-0-0-release-notes)。 |
+| `proguard-android.txt` 不再受支持 | 如果是本库报错，请升级到 3.3.2 或更高版本并重新构建。如果是其他模块报错，检查它是否还在使用旧规则文件。见 [AGP 9 变更说明](https://developer.android.com/build/releases/agp-9-0-0-release-notes)。 |
 
 在应用的 `android/` 目录运行以下命令。Windows 下把 `./gradlew` 换成 `.\gradlew.bat`。
 
@@ -204,7 +203,7 @@ return ready;
 
 如果你的项目自己创建根视图，请在创建后把它传给 `showSplash:inRootView:`。此方式不等待 JS，可在首屏或错误页准备好后调用 `hide()`。不要同时调用 `[RNSplashScreen show]`。
 
-旧版 `show` 会在启动回调里等待 JS。3.3.2 在没有收到隐藏信号时可能一直等待。当前分支把这段等待限制在约两秒，启动较慢时可能先看到应用背景。这个限制不影响 XIB 方式。
+旧版 `show` 会在启动回调里等待 JS。3.3.2 在没有收到隐藏信号时可能一直等待。从 3.3.3 起，这段等待限制在约两秒，启动较慢时可能先看到应用背景。这个限制不影响 XIB 方式。
 
 ## 使用说明
 
