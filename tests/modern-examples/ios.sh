@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Verify a real UIKit overlay is attached during startup and removed by JS.
 set -euo pipefail
+tests="$PWD/tests/modern-examples"
 cd "$RUNNER_TEMP/app"
 node --input-type=module <<'NODE'
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
@@ -34,6 +35,7 @@ writeFileSync(swift, source.replace(call, `
       let overlay = window.subviews.last!
       DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
         precondition(overlay.superview == nil && window.rootViewController != nil)
+        guard ProcessInfo.processInfo.arguments.contains("rnss-check-overlay") else { return }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-passed")
         try! Data("ok".utf8).write(to: file, options: .atomic)
       }`));
@@ -44,6 +46,9 @@ writeFileSync('App.js', js.replace('SplashScreen.hide();',
 NODE
 
 cd ios
+cp "$tests/LaunchTests.swift" .
+printf '\n' >> Podfile
+cat "$tests/ui-tests.rb" >> Podfile
 # Keep each template's dependency defaults. The optional 0.81.0 prebuild
 # runs a copy command that fails during pod install on macOS 26.
 export RCT_NEW_ARCH_ENABLED=1
@@ -57,15 +62,23 @@ udid=$(xcrun simctl list devices available -j | node -e '
   if (!device) throw Error("No iPhone simulator installed");
   console.log(device.udid)')
 build="$RUNNER_TEMP/DerivedData"
-xcodebuild -workspace HelloWorld.xcworkspace -scheme HelloWorld -configuration Release \
+if ! xcodebuild test -workspace HelloWorld.xcworkspace -scheme LaunchTests -configuration Release \
   -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$build" \
-  CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO -quiet
+  -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Launch.xcresult" \
+  ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO -quiet; then
+  xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Launch.xcresult" || true
+  exit 1
+fi
+xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Launch.xcresult" | node -e '
+  const summary = JSON.parse(require("fs").readFileSync(0, "utf8"));
+  require("node:assert/strict").equal(summary.passedTests, 1);
+  console.log("iOS demo passed taps 0 -> 1 -> 2 on cold launch and resume")'
 app="$build/Build/Products/Release-iphonesimulator/HelloWorld.app"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
 container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
-xcrun simctl launch "$udid" "$bundle"
+xcrun simctl launch --terminate-running-process "$udid" "$bundle" rnss-check-overlay
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
     echo "Release app launched, splash attached and removed on Fabric"

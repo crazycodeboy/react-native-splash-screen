@@ -23,9 +23,18 @@ const templates = new Map([
 
 const [output, version = '0.89.0'] = process.argv.slice(2);
 const template = templates.get(version);
-assert(output && template, 'Usage: node examples/create.mjs <new-directory> [0.81.0|0.89.0]');
+if (!output || !template) {
+  console.error('Usage: node examples/create.mjs <new-directory> [0.81.0|0.89.0]');
+  process.exit(1);
+}
 const dest = resolve(output);
-mkdirSync(dest); // Refuse to overwrite an existing directory.
+try {
+  mkdirSync(dest);
+} catch (error) {
+  if (error.code !== 'EEXIST') throw error;
+  console.error(`Already exists: ${dest}\nChoose a new directory or open the existing demo. No files were changed.`);
+  process.exit(1);
+}
 const path = file => join(dest, file);
 const read = file => readFileSync(path(file), 'utf8');
 const write = (file, data) => writeFileSync(path(file), data);
@@ -60,25 +69,25 @@ for (const name of Object.keys(pkg.devDependencies)) {
     delete pkg.devDependencies[name];
   }
 }
-// RN 0.89 uses AGP 9, which rejects 3.3.1's old default ProGuard file.
-// Keep the 0.81 control on the public package for a distinct baseline.
-let library = '3.3.2';
-if (version === '0.89.0') {
-  const args = ['pack', '--json', '--ignore-scripts', '--pack-destination', dest];
-  const options = {cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8'};
-  const npm = join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
-  const result = process.platform === 'win32'
-    ? execFileSync(process.execPath, [npm, ...args], options)
-    : execFileSync('npm', args, options);
-  const [archive] = JSON.parse(result);
-  assert.equal(archive.name, 'react-native-splash-screen');
-  console.log('Testing checkout archive', archive.integrity);
-  library = 'file:./' + archive.filename;
+// Exercise the files a user gets from npm on both React Native versions.
+const args = ['pack', '--json', '--ignore-scripts', '--pack-destination', dest];
+const options = {cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8'};
+const npm = join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
+const result = process.platform === 'win32'
+  ? execFileSync(process.execPath, [npm, ...args], options)
+  : execFileSync('npm', args, options);
+const [archive] = JSON.parse(result);
+assert.equal(archive.name, 'react-native-splash-screen');
+console.log('Testing checkout archive', archive.integrity);
+function copyTemplate(name, file) {
+  const bytes = execFileSync('tar', ['-xOf', archive.filename, 'package/examples/' + name], {cwd: dest});
+  assert(bytes.length > 0, 'Empty template: ' + name);
+  write(file, bytes);
 }
 pkg.dependencies = {
   react: pkg.dependencies.react,
   'react-native': version,
-  'react-native-splash-screen': library,
+  'react-native-splash-screen': 'file:./' + archive.filename,
 };
 delete pkg.scripts.lint;
 delete pkg.scripts.test;
@@ -96,7 +105,7 @@ replace(activity, 'class MainActivity : ReactActivity() {', `class MainActivity 
   }
 `);
 mkdirSync(path(main + '/res/layout'), {recursive: true});
-copy('launch_screen.xml', main + '/res/layout/launch_screen.xml');
+copyTemplate('launch_screen.xml', main + '/res/layout/launch_screen.xml');
 const wrapper = 'android/gradle/wrapper/gradle-wrapper.properties';
 write(wrapper, read(wrapper).trimEnd() + '\ndistributionSha256Sum=' + template.gradle + '\n');
 
@@ -108,10 +117,13 @@ replace(project, 'SWIFT_VERSION = 5.0;',
   'SWIFT_OBJC_BRIDGING_HEADER = "HelloWorld/Bridging-Header.h";\n\t\t\t\tSWIFT_VERSION = 5.0;');
 write('ios/HelloWorld/Bridging-Header.h', '#import "RNSplashScreen.h"\n');
 unlinkSync(path('ios/HelloWorld/LaunchScreen.storyboard'));
-copy('LaunchScreen.xib', 'ios/HelloWorld/LaunchScreen.xib');
+copyTemplate('LaunchScreen.xib', 'ios/HelloWorld/LaunchScreen.xib');
 const start = template.start + '\n    )';
 replace('ios/HelloWorld/' + template.delegate, start, start + `
     if let window = window {
       RNSplashScreen.showSplash("LaunchScreen", inRootView: window)
     }`);
-console.log('Created RN ' + version + ' in ' + dest + '. Run npm install --ignore-scripts there.');
+console.log(`Created React Native ${version} in ${dest}`);
+console.log('In that directory, run npm install --ignore-scripts, then npm start.');
+console.log('In a second terminal there, run npm run android, or install Pods and run npm run ios on macOS.');
+console.log('Look for Welcome home. Tap Taps 0 to see Taps 1.');

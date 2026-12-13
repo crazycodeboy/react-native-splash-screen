@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, chmodSync, mkdtempSync, readFileSync, renameSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, readFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -37,27 +37,31 @@ export function checkRelease(candidate, approval, tagCommit, head, metadata) {
   assert(firstChange >= 0 && next[firstChange] > current[firstChange], 'Would move latest backwards');
 }
 
+// Review additions explicitly. Only the two starter layouts belong in npm
+// alongside the native sources, manual Xcode project and public entry points.
+const java = 'android/src/main/java/org/devio/rn/splashscreen/';
+export const releaseFiles = Object.freeze([
+  'LICENSE', 'index.js', 'index.d.ts', 'package.json', 'README.md', 'README.zh.md',
+  name + '.podspec', 'android/build.gradle', 'android/src/main/AndroidManifest.xml',
+  'android/src/namespace/AndroidManifest.xml', 'android/src/main/res/values/refs.xml',
+  'android/src/main/res/values/strings.xml', 'android/src/main/res/values/styles.xml',
+  java + 'SplashScreen.java', java + 'SplashScreenModule.java', java + 'SplashScreenReactPackage.java',
+  'ios/RNSplashScreen.h', 'ios/RNSplashScreen.m', 'ios/SplashScreen.xcodeproj/project.pbxproj',
+  'ios/SplashScreen.xcodeproj/project.xcworkspace/contents.xcworkspacedata',
+  'examples/launch_screen.xml', 'examples/LaunchScreen.xib',
+].sort());
+
+export function checkContents(files) {
+  assert.deepEqual([...files].sort(), releaseFiles, 'Unexpected npm archive contents');
+}
+
 function pack(pkg, dir) {
-  // Git marks these data files executable on Linux. Windows packs them as
-  // 0644. Normalize only the disposable runner checkout before hashing.
-  if (process.env.GITHUB_ACTIONS === 'true' && process.platform === 'linux') {
-    for (const file of [
-      'index.js',
-      'ios/SplashScreen.xcodeproj/project.pbxproj',
-      'ios/SplashScreen.xcodeproj/project.xcworkspace/contents.xcworkspacedata',
-    ]) chmodSync(file, 0o644);
-  }
   const [archive] = JSON.parse(npm(['pack', '--ignore-scripts', '--json', '--pack-destination', dir]));
   assert.equal(archive.name, name);
   assert.equal(archive.version, pkg.version);
   assert.equal(archive.filename, name + '-' + pkg.version + '.tgz');
   const files = archive.files.map(f => f.path);
-  for (const path of ['index.js', 'index.d.ts', 'package.json', 'README.md', 'README.zh.md',
-    name + '.podspec', 'android/build.gradle', 'android/src/main/AndroidManifest.xml',
-    'android/src/namespace/AndroidManifest.xml', 'ios/RNSplashScreen.m']) {
-    assert(files.includes(path), 'Missing from archive: ' + path);
-  }
-  assert(!files.some(f => /^(\.github|tests|examples|node_modules)\//.test(f)), 'Unexpected development files');
+  checkContents(files);
   const source = join(dir, archive.filename);
   assert.equal(digest(readFileSync(source)), archive.integrity);
   renameSync(source, join(dir, 'splash.tgz'));
@@ -106,15 +110,33 @@ export async function waitForArchive(approval, { request = fetch, pause = sleep,
   throw Error('Timed out waiting for npm metadata or archive. Check npm and retry verification only.');
 }
 
+function checkInstalled(cwd, version) {
+  const root = join(cwd, 'node_modules', name);
+  const installed = readJSON(join(root, 'package.json'));
+  assert.equal(installed.name, name);
+  assert.equal(installed.version, version);
+  return root;
+}
+
+function checkLocalInstall(dir, version) {
+  const cwd = mkdtempSync(join(dir, 'candidate-'));
+  npm(['install', '--prefix', cwd, '--offline', '--ignore-scripts', '--no-audit', '--no-fund',
+    '--no-save', '--legacy-peer-deps', '--no-package-lock', join(dir, 'splash.tgz')], cwd);
+  const root = checkInstalled(cwd, version);
+  for (const file of releaseFiles) {
+    const bytes = readFileSync(join(root, file));
+    assert(bytes.length && bytes.equals(readFileSync(file)), 'Installed file mismatch: ' + file);
+  }
+  console.log('Verified offline install of ' + name + '@' + version + ' including both starter layouts');
+}
+
 export async function verifyPublished(approval, dir) {
   await waitForArchive(approval);
   const cwd = mkdtempSync(join(dir, 'install-'));
   npm(['install', '--prefix', cwd, '--ignore-scripts', '--no-audit', '--no-fund', '--no-save',
     '--legacy-peer-deps', '--no-package-lock', '--prefer-online', '--registry=https://registry.npmjs.org/',
     name + '@' + approval.version], cwd);
-  const installed = readJSON(join(cwd, 'node_modules', name, 'package.json'));
-  assert.equal(installed.name, name);
-  assert.equal(installed.version, approval.version);
+  checkInstalled(cwd, approval.version);
   console.log('Verified public archive and installed ' + name + '@' + approval.version);
 }
 
@@ -129,6 +151,7 @@ if (import.meta.main) {
     await verifyPublished({ version, integrity }, dir);
   } else {
     const candidate = pack(pkg, dir);
+    if (mode === 'check') checkLocalInstall(dir, pkg.version);
     if (mode === 'preflight') {
       const tag = run('git', ['rev-parse', '--verify', 'refs/tags/v' + pkg.version + '^{commit}']);
       assert.equal(run('git', ['rev-parse', 'HEAD']), head);

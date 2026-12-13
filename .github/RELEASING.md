@@ -10,6 +10,8 @@ The [npm package check](workflows/npm-package.yml) runs without publishing right
 
 ## Release
 
+The package check compares the complete file list with `releaseFiles` in [npm-release.mjs](scripts/npm-release.mjs). It installs the archive offline and compares the installed bytes with the checkout. Keep the Android XML and iOS XIB in the package. Verify that both React Native templates report the same archive digest and that their simulator tests pass. When intentionally changing the package contents, review the allowlist and the tests together.
+
 1. After maintainer approval, tag the reviewed `master` commit as `vX.Y.Z` and push the tag. Pushing a tag does not publish a package.
 2. As the repository owner, run [Publish to npm](workflows/publish-npm.yml) on `master`. Enter `X.Y.Z` and the full `sha512-…` string from the approved package check. If the branch has moved, review the new commit before proceeding. Never move a published tag.
 3. The workflow verifies the tag, package, version, archive digest and current npm version. It publishes the same archive with provenance via OIDC. A separate job checks the public `latest` version, downloads the tarball and tests installation with scripts disabled and peer dependencies omitted.

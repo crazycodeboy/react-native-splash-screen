@@ -28,7 +28,9 @@ DerivedData
 #
 node_modules/
 npm-debug.log
-examples/
+examples/*
+!examples/launch_screen.xml
+!examples/LaunchScreen.xib
 tests/
 .github/
 screenshot/
