@@ -25,6 +25,8 @@
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#npm-downloads"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/npm.svg" width="262" alt="Over 42 million npm downloads" title="42,964,906 downloads — see yearly totals"></a>
 </p>
 
+> 🤖 **Using Claude Code, Codex, or Cursor with React Native?** Try our open-source **[awesome-mobile-agent-skills](https://github.com/crazycodeboy/awesome-mobile-agent-skills)** — New Architecture readiness checks, native bridge &amp; splash guardrails, bundle size diet, and App Store/Play preflight (`npx skills add crazycodeboy/awesome-mobile-agent-skills`).
+
 <a name="getting-started"></a>
 <a name="installation"></a>
 

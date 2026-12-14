@@ -25,6 +25,8 @@
   <a href="https://github.com/crazycodeboy/react-native-splash-screen/blob/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/docs/project-stats.md#npm-下载量"><img src="https://raw.githubusercontent.com/crazycodeboy/react-native-splash-screen/bfe67899bc1e1e7d9a0b3ecf817a7b77099341b5/screenshot/readme/badges/npm.zh.svg" width="262" alt="npm 累计下载超过 4200 万次" title="42,964,906 次下载，查看每年数据"></a>
 </p>
 
+> 🤖 **用 Claude Code / Codex / Cursor 写 React Native？** 欢迎试用开源的 **[awesome-mobile-agent-skills](https://github.com/crazycodeboy/awesome-mobile-agent-skills)**（含新架构兼容性体检、原生桥接/启动屏防踩坑、包体积瘦身与双商店提审预检：`npx skills add crazycodeboy/awesome-mobile-agent-skills`）。
+
 <a name="从这里开始"></a>
 <a name="安装说明"></a>
 
