@@ -4,6 +4,7 @@
 @interface RNSplashScreen (TestBridge)
 - (void)show;
 + (void)jsLoadError:(NSNotification *)notification;
++ (void)sceneDisconnected:(NSNotification *)notification API_AVAILABLE(ios(13.0));
 @end
 
 static void check(BOOL condition, NSString *message) {
@@ -44,6 +45,14 @@ void RNSSCheckOverlays(UIWindow *window, void (^completion)(void)) {
         [RNSplashScreen jsLoadError:nil];
         [bridge show];
         check(second.subviews.count == 0, @"load error must dismiss and revoke redisplay");
+        if (window.windowScene) {
+            [RNSplashScreen showSplash:@"Repeat" inRootView:second allowRedisplay:YES];
+            // Call the handler without disconnecting the simulator's real scene.
+            [RNSplashScreen sceneDisconnected:[NSNotification notificationWithName:UISceneDidDisconnectNotification
+                                                                            object:window.windowScene]];
+            [bridge show];
+            check(second.subviews.count == 0, @"disconnected scene retained the overlay");
+        }
         [RNSplashScreen showSplash:@"Repeat" inRootView:second allowRedisplay:YES];
         [RNSplashScreen showSplash:@"NotInBundle" inRootView:second allowRedisplay:YES];
         [bridge show];

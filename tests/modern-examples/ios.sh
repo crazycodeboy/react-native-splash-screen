@@ -52,8 +52,24 @@ const js = readFileSync('App.js', 'utf8');
 assert(js.includes('SplashScreen.hide();'));
 const press = 'onPress={() => setTaps(count => count + 1)}';
 assert(js.includes(press));
+const detail = 'Tap below to check that the splash is gone.';
+assert(js.includes(detail));
 writeFileSync('App.js', "import {AppState} from 'react-native';\n" + js.replace('SplashScreen.hide();',
   'if (!global.nativeFabricUIManager) throw new Error("Expected Fabric");\n    SplashScreen.hide();')
+  .replace(detail, "{'Resumed ' + resumes}")
+  .replace('  return (', `  const [resumes, setResumes] = useState(0);
+  useEffect(() => {
+    let backgrounded = false;
+    const listener = AppState.addEventListener('change', state => {
+      if (state === 'background') backgrounded = true;
+      if (state === 'active' && backgrounded) {
+        backgrounded = false;
+        setResumes(count => count + 1);
+      }
+    });
+    return () => listener.remove();
+  }, []);
+  return (`)
   .replace(press, `onPress={() => {
           if (taps === 2) {
             SplashScreen.show();
@@ -108,7 +124,7 @@ xcrun simctl install "$udid" "$app"
 container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
 test -n "$container" && test -d "$container" || exit 1
 rm -f "$container/tmp/rnss-passed" "$container/Documents/rnss-wait" "$container/Documents/rnss-elapsed"
-xcrun simctl launch --terminate-running-process "$udid" "$bundle" rnss-check-overlay
+xcrun simctl launch --terminate-running-process --stderr="$RUNNER_TEMP/overlay.log" "$udid" "$bundle" rnss-check-overlay
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
     echo "Fabric overlay, XIB priority, host replacement, delayed hide, load error and weak host checks passed"
@@ -141,4 +157,5 @@ for attempt in {1..30}; do
   sleep 1
 done
 echo "The app did not confirm removal of its launch overlay" >&2
+grep -E 'Splash regression|Precondition failed|Fatal error|uncaught exception' "$RUNNER_TEMP/overlay.log" || true
 exit 1
