@@ -36,6 +36,8 @@
 npm install react-native-splash-screen
 ```
 
+[3.5.0 迁移指南](#升级) · 新架构与旧桥接
+
 [Android](#android-启动布局) · [iOS](#ios) · [Expo](#原生配置) · [运行示例](#演示)
 
 ## 工作原理
@@ -185,7 +187,7 @@ protected void onCreate(Bundle savedInstanceState) {
 #import "RNSplashScreen.h"
 ```
 
-2. 在 Swift 文件中搜索 `startReactNative(`。RN 0.89.0 模板在 `SceneDelegate.swift`，RN 0.81.0 模板在 `AppDelegate.swift`。把下面的代码放在该调用的**右括号之后**、当前方法返回之前。
+2. 在 Swift 文件中搜索 `startReactNative(`。RN 0.89.0 模板在 `SceneDelegate.swift`，RN 0.81.0 和 0.84.0 模板在 `AppDelegate.swift`。把下面的代码放在该调用的**右括号之后**、当前方法返回之前。
 
 ```swift
 if let window = window {
@@ -280,6 +282,23 @@ export default function App() {
 
 ## 升级
 
+### 3.5.0 · 新架构与旧桥接
+
+**从 3.4.0 升级？** 启动布局、原生入口和现有的 `show()`、`hide()` 调用都可以保留。新架构项目会使用包内的 Codegen 接口定义。旧架构项目可以先升级这个库，应用架构保持不变。
+
+1. 保存当前的依赖清单和锁文件。在应用根目录运行 `npm install --save-exact react-native-splash-screen@3.5.0`，也可以用项目现有的包管理器锁定同一版本。
+2. **Android** · 沿用应用现有的 React Native Gradle 配置。只注册一次，已启用自动链接时请移除重复的手动注册。RN 0.81 依据 `newArchEnabled` 选择架构。[RN 0.82 及以上](https://reactnative.dev/blog/2025/10/08/react-native-0.82)即使没有该开关也使用新架构。构建时由 Gradle 生成接口。
+3. **iOS** · 在 `ios/` 中运行 `pod install`，使用 Bundler 时运行 `bundle exec pod install`。确认 `Podfile.lock` 中的版本已更新，再打开工作区。手动链接的旧项目可继续使用包内的 Xcode 工程。如果项目直接引用了 `RNSplashScreen.m`，请将引用改为 `RNSplashScreen.mm`，头文件保持不变。使用 Codegen 时请通过 CocoaPods 集成。
+4. 重新构建两个平台的原生应用，[验证冷启动和回前台后的点击](#运行和验证)。如果开启了 iOS 再次显示，再确认连续显示两次后隐藏一次就能点击。只更新 JS 无法安装原生模块。
+
+**排查** · 如果找不到 `NativeSplashScreenSpec` 或生成的 iOS 头文件，先确认包内有 `node_modules/react-native-splash-screen/src/specs/NativeSplashScreen.ts`，再用 `npx react-native config` 检查依赖注册，重新构建 Android 或安装 Pods。自定义 Gradle 目录的项目还要检查应用和库是否解析到同一份 React Native。
+
+**回退** · 一起恢复升级前的依赖清单、锁文件和手动添加的源码引用。按锁文件安装依赖（npm 项目使用 `npm ci`），按需重新安装 Pods，再重新构建原生应用。原先使用 3.4.0 的项目也可以锁定 `react-native-splash-screen@3.4.0`。
+
+### 3.4.0 · iOS 启动资源
+
+可以保留已设置初始控制器的静态 Storyboard，也可以继续使用 XIB。同名时优先加载 XIB。需要[再次显示启动图](#ios-redisplay)时再显式开启。
+
 ### 3.3.4 · 安装包自带启动屏模板
 
 安装依赖后即可直接复制 Android XML 和 iOS XIB。已接入的项目可以保留自定义布局，原有的 `show`、`hide` 调用无需修改。[示例测试](https://github.com/crazycodeboy/react-native-splash-screen/pull/691/checks)在 RN 0.81.0 和 0.89.0 上使用包内的模板。
@@ -294,17 +313,14 @@ export default function App() {
 
 ## 兼容性
 
-下表记录了模拟器上的测试结果。3.3.4 使用了包内的启动屏模板。[3.3.3 发布检查](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.3)在 RN 0.81.0 上使用上一版本作为对照。
+查看 [3.5.0 检查记录](https://github.com/crazycodeboy/react-native-splash-screen/pull/697/checks)。下表列出 CI 在模拟器上运行的 Release 构建。依赖范围内其他较早的 RN 版本仍需要在自己的应用中验证。
 
-| 环境 | 安装来源 | 验证结果 |
+| React Native | Android | iOS |
 | --- | --- | --- |
-| RN 0.89.0 · Fabric | 3.3.4 候选包 | [Android 点击与后台恢复](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603196) · [iOS 点击与启动视图](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603400) |
-| RN 0.81.0 · Fabric | 3.3.4 候选包 | [Android 点击与后台恢复](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603486) · [iOS 点击与启动视图](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603479) |
-| RN 0.75.4 · Android 15 旧架构 | 3.3.3 源码打包 | [冷启动、点击、恢复和 Activity 重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49058586111/job/150904539467) |
-| RN 0.89.0 · Android 15 Fabric | 3.3.3 源码打包 | [构建、点击、后台恢复与重建通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903072556) |
-| RN 0.89.0 · iOS Fabric | 3.3.3 源码打包 | [Swift 启动视图移除通过。另一次未启动 JS 的冷启动中，旧接口在 2.050 秒后返回](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903116098) |
-| RN 0.81.0 · Android 15 Fabric | npm 3.3.2 | [重复显示后隐藏一次，首页可点击](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903110751) |
-| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.2 | [Swift AppDelegate 启动视图挂载、移除通过](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903073642) |
+| 0.89.0 | TurboModule | TurboModule · SceneDelegate |
+| 0.84.0 | 从 3.4.0 升级，不设置架构开关 | 从 3.4.0 升级 Pods · AppDelegate |
+| 0.81.0 | 旧桥接与 TurboModule | 旧桥接与 TurboModule · AppDelegate |
+| 0.75.4 | 旧桥接 | 未测试 |
 
 ## Android 样式调整
 
@@ -348,6 +364,8 @@ SplashScreen.show(this, R.style.SplashScreenTheme, false);
 | `SplashScreen.show(this, true)` | Android 使用全屏主题 |
 | `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.x 使用[自定义主题](#android-样式调整)，不主动请求全屏 |
 | `SplashScreen.hide()` | JavaScript 在首页或降级页准备好后调用 |
+
+<a name="ios-redisplay"></a>
 
 ### iOS 可选功能 · 再次显示启动图
 

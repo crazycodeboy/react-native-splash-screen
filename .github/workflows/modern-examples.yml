@@ -24,11 +24,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {react-native: '0.81.0', os: ubuntu-24.04}
-          - {react-native: '0.89.0', os: ubuntu-24.04}
+          - {react-native: '0.81.0', os: ubuntu-24.04, new-arch: '0'}
+          - {react-native: '0.81.0', os: ubuntu-24.04, new-arch: '1'}
+          - {react-native: '0.84.0', os: ubuntu-24.04, new-arch: '1'}
+          - {react-native: '0.89.0', os: ubuntu-24.04, new-arch: '1'}
           # RN 0.81.0 depends on a version of fmt that fails on Xcode 26.
           - {react-native: '0.81.0', os: macos-15, new-arch: '1'}
           - {react-native: '0.81.0', os: macos-15, new-arch: '0'}
+          - {react-native: '0.84.0', os: macos-26, new-arch: '1'}
           - {react-native: '0.89.0', os: macos-26, new-arch: '1'}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
@@ -56,8 +59,14 @@ jobs:
       - name: Start a clean Android 15 emulator
         if: runner.os == 'Linux'
         run: bash tests/android-release/emulator.sh
+      - name: Upgrade the same project from the public 3.4.0 package
+        if: matrix.react-native == '0.84.0'
+        run: bash tests/modern-examples/upgrade.sh
       - name: Test Android release startup, taps, resume and recreation
         if: runner.os == 'Linux'
+        env:
+          RN_VERSION: ${{ matrix.react-native }}
+          EXPECT_TURBO: ${{ matrix.new-arch }}
         run: |
           trap 'timeout 10 adb -e logcat -d -s AndroidRuntime:E ReactNativeJS:V' ERR
           bash tests/modern-examples/android.sh

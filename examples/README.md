@@ -58,11 +58,12 @@ npm run ios
 | React Native | Library source | Android SDK Platform / Build-Tools | iOS test environment |
 | --- | --- | --- | --- |
 | 0.89.0 (default) | Local `npm pack` archive of this checkout | 37 / 37.0.0 | Xcode 26 · SceneDelegate |
+| 0.84.0 | Local `npm pack` archive of this checkout | 36 / 36.0.0 | Xcode 26 · AppDelegate |
 | 0.81.0 (upgrade comparison) | Local `npm pack` archive of this checkout | 36 / 36.0.0 | Xcode 16.4 · AppDelegate |
 
-Run `npm ls react-native react-native-splash-screen --depth=0` in the generated app. Both demos use the same checkout and copy the layouts from its npm archive. To test later changes, generate a fresh app in a new folder. Keep the 0.81.0 template for reproducing older environments. Use the default demo for new projects.
+Run `npm ls react-native react-native-splash-screen --depth=0` in the generated app. All demos use the same checkout and copy the layouts from its npm archive. To test later changes, generate a fresh app in a new folder. Keep the 0.81.0 template for reproducing older environments. Use the default demo for new projects.
 
-To reproduce older projects like [#674](https://github.com/crazycodeboy/react-native-splash-screen/issues/674), run `node examples/create.mjs ../SplashControl 0.81.0` from the checkout. Continue from `npm install --ignore-scripts` in `SplashControl` using the second row above. On iOS, the older template’s `fmt` dependency [fails to compile on Xcode 26](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616). Both demos use `com.helloworld` on Android. Use separate emulators to keep both installed.
+To reproduce older projects like [#674](https://github.com/crazycodeboy/react-native-splash-screen/issues/674), run `node examples/create.mjs ../SplashControl 0.81.0` from the checkout. Continue from `npm install --ignore-scripts` in `SplashControl` using the second row above. On iOS, the older template’s `fmt` dependency [fails to compile on Xcode 26](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616). All versions use `com.helloworld` on Android. Use separate emulators to keep multiple versions installed.
 
 [AGP 9 dropped support for the old default ProGuard file](https://developer.android.com/build/releases/agp-9-0-0-release-notes). The [0.89.0 build with the published 3.3.1 package](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009090480/job/150743615663) fails during library configuration. This checkout selects `proguard-android-optimize.txt` and keeps library minification off.
 
@@ -77,7 +78,7 @@ override fun onCreate(savedInstanceState: Bundle?) {
 }
 ```
 
-On iOS, the template starts React Native in **AppDelegate.swift** on 0.81.0 and **SceneDelegate.swift** on 0.89.0. In the app’s Objective-C bridging header, add `#import "RNSplashScreen.h"`. Use an XIB named `LaunchScreen` with one top-level view, include it in the target’s resources and select it as the launch screen. The generator replaces the template storyboard. A storyboard with the same base name cannot be loaded by `showSplash`.
+On iOS, the template starts React Native in **AppDelegate.swift** on 0.81.0 and 0.84.0, and **SceneDelegate.swift** on 0.89.0. In the app’s Objective-C bridging header, add `#import "RNSplashScreen.h"`. Use an XIB named `LaunchScreen` with one top-level view, include it in the target’s resources and select it as the launch screen. The generator replaces the template storyboard. A storyboard with the same base name cannot be loaded by `showSplash`.
 
 Place this immediately after `startReactNative(...)` in the delegate that owns the window.
 
@@ -93,7 +94,7 @@ In [App.js](App.js), the first usable screen calls `SplashScreen.hide()` after m
 
 ## What CI exercises
 
-The [example checks](../.github/workflows/modern-examples.yml) generate both apps from the candidate archive. Android and iOS each check **Welcome home**, tap once, resume and tap again. Android then rebuilds with the [regression fixture](../tests/android-release) to exercise a second show, one hide and Activity recreation. On iOS, CI also instruments the Swift call to check that the added view leaves the window. The regression checks require Fabric. See also the [legacy Android test](../.github/workflows/android-release.yml).
+The [example checks](../.github/workflows/modern-examples.yml) generate both apps from the candidate archive. Android and iOS each check **Welcome home**, tap once, resume and tap again. Android then rebuilds with the [regression fixture](../tests/android-release) to exercise a second show, one hide and Activity recreation. On iOS, CI also instruments the Swift call to check that the added view leaves the window. Run `node examples/create.mjs ../Splash84 0.84.0` to try RN 0.84.0. CI upgrades a 3.4.0 installation on that template and checks both architectures on RN 0.81.0. See also the [legacy Android test](../.github/workflows/android-release.yml).
 
 ## 中文
 
@@ -143,17 +144,19 @@ npm run ios
 
 ### 对照源码
 
-在生成的项目里执行 `npm ls react-native react-native-splash-screen --depth=0` 查看版本。两个示例都使用当前仓库的本地打包快照，并从包中复制启动屏模板。源码改动后需在新目录重新生成。新项目请优先使用默认的 RN 0.89.0 示例。
+在生成的项目里执行 `npm ls react-native react-native-splash-screen --depth=0` 查看版本。各版本示例都使用当前仓库的本地打包快照，并从包中复制启动屏模板。源码改动后需在新目录重新生成。新项目请优先使用默认的 RN 0.89.0 示例。
+
+运行 `node examples/create.mjs ../Splash84 0.84.0` 可以生成 RN 0.84.0 示例。CI 在此模板上从 3.4.0 升级，并在 RN 0.81.0 上覆盖新旧两种架构。
 
 如需复现旧项目问题，可从仓库根目录运行 `node examples/create.mjs ../SplashControl 0.81.0`，然后进入 `SplashControl`，从 `npm install --ignore-scripts` 这一步继续。
 
-- **Android** · RN 0.81.0 的编译配置是 SDK Platform 36 和 Build-Tools 36.0.0。两个示例的包名都是 `com.helloworld`，需要共存时请用两个模拟器。
+- **Android** · RN 0.81.0 的编译配置是 SDK Platform 36 和 Build-Tools 36.0.0。所有示例的包名都是 `com.helloworld`，需要共存时请用两个模拟器。
 - **iOS** · 对照组使用 Xcode 16.4，旧模板的 `fmt` 依赖在 [Xcode 26 上编译失败](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49009703111/job/150745614616)。
 
 ### 原生入口
 
 - Android 在 `MainActivity.kt` 中显示启动屏，保留模板原有的 React 代理。
-- iOS 的 RN 0.81.0 模板在 `AppDelegate.swift` 中启动，0.89.0 模板在 `SceneDelegate.swift` 中启动。在创建窗口的代理中调用[Swift 示例](#native-entry-points)，使用已加入应用资源的单根视图 XIB。这样启动回调可以直接返回。不要再叠加调用会等待 JS 的 `show()`。
+- iOS 的 RN 0.81.0 和 0.84.0 模板在 `AppDelegate.swift` 中启动，0.89.0 模板在 `SceneDelegate.swift` 中启动。在创建窗口的代理中调用[Swift 示例](#native-entry-points)，使用已加入应用资源的单根视图 XIB。这样启动回调可以直接返回。不要再叠加调用会等待 JS 的 `show()`。
 - JS 在首页挂载后调用一次 `hide()`。冷启动后点击按钮，确认计数从 0 变成 1，切到后台再返回，重新点击。
 
 The [original RN 0.62.3 example](https://github.com/crazycodeboy/react-native-splash-screen/tree/v3.3.1/examples) is preserved for reference.

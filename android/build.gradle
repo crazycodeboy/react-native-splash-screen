@@ -3,7 +3,17 @@ def safeExtGet(prop, fallback) {
 }
 
 apply plugin: 'com.android.library'
-def useCodegen = project.findProperty('newArchEnabled')?.toString()?.toBoolean() ?: false
+// RN 0.82+ ignores the old architecture switch. Look in the app first,
+// then next to the library for workspaces with hoisted dependencies.
+def rnManifest = [
+    rootProject.file('../node_modules/react-native/package.json'),
+    file('../../react-native/package.json')
+].find { it.isFile() }
+def rnVersion = rnManifest ? new groovy.json.JsonSlurper().parse(rnManifest).version : null
+def parts = rnVersion?.tokenize('.')
+def newArchOnly = parts && parts.size() >= 2 && parts[0].isInteger() && parts[1].isInteger() &&
+        (parts[0].toInteger() > 0 || parts[1].toInteger() >= 82)
+def useCodegen = newArchOnly || project.findProperty('newArchEnabled')?.toString()?.toBoolean() == true
 if (useCodegen) {
     apply plugin: 'com.facebook.react'
     react {

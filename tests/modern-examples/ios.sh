@@ -106,7 +106,24 @@ cat "$tests/ui-tests.rb" >> Podfile
 # Keep each template's dependency defaults. The optional 0.81.0 prebuild
 # runs a copy command that fails during pod install on macOS 26.
 export RCT_NEW_ARCH_ENABLED="${RCT_NEW_ARCH_ENABLED:-1}"
-pod install
+if [[ "$RN_VERSION" == 0.84.0 ]]; then
+  # Exercise the template default without forcing the architecture via env.
+  (unset RCT_NEW_ARCH_ENABLED && pod install)
+  installed=$(node -p 'require("../node_modules/react-native-splash-screen/package.json").version')
+  grep -F "react-native-splash-screen ($installed)" Podfile.lock
+else
+  pod install
+fi
+if [[ "$RCT_NEW_ARCH_ENABLED" == 0 ]]; then
+  # Also build the standalone project shipped for legacy manual linking.
+  xcodebuild -quiet -project ../node_modules/react-native-splash-screen/ios/SplashScreen.xcodeproj \
+    -target SplashScreen -configuration Release -sdk iphonesimulator \
+    ARCHS=arm64 IPHONEOS_DEPLOYMENT_TARGET=15.1 CLANG_CXX_LANGUAGE_STANDARD=c++20 \
+    HEADER_SEARCH_PATHS="$PWD/Pods/Headers/Public/React-Core $PWD/Pods/Headers/Public" \
+    CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/manual-products" OBJROOT="$RUNNER_TEMP/manual-objects"
+  test -s "$RUNNER_TEMP/manual-products/libSplashScreen.a"
+  echo "Manual iOS static library built against the legacy headers"
+fi
 udid=$(xcrun simctl list devices available -j | node -e '
   const devices = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
   const runtime = process.env.SIMULATOR_RUNTIME;

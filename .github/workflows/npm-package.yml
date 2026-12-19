@@ -24,6 +24,11 @@ jobs:
         run: node --test .github/scripts/npm-release.test.mjs
       - name: Pack the candidate and report the SHA-512 digest
         run: node .github/scripts/npm-release.mjs check
+      - name: Test module resolution and the packaged Codegen contract
+        run: |
+          mkdir "$RUNNER_TEMP/registration"
+          tar -xzf "$RUNNER_TEMP/splash.tgz" -C "$RUNNER_TEMP/registration"
+          node --experimental-vm-modules tests/modern-examples/registration.mjs "$RUNNER_TEMP/registration/package"
       # A normal PR can keep the already-published version. Only the manual
       # release checks availability against the live registry.
       - name: Rehearse packaging offline without registry writes
