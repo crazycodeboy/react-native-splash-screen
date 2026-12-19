@@ -25,7 +25,7 @@ public class SplashScreenModule extends NativeSplashScreenSpec {
     @Override
     @ReactMethod
     public void show() {
-        SplashScreen.show(getCurrentActivity());
+        SplashScreen.show(getReactApplicationContext().getCurrentActivity());
     }
 
     /**
@@ -34,6 +34,6 @@ public class SplashScreenModule extends NativeSplashScreenSpec {
     @Override
     @ReactMethod
     public void hide() {
-        SplashScreen.hide(getCurrentActivity());
+        SplashScreen.hide(getReactApplicationContext().getCurrentActivity());
     }
 }
