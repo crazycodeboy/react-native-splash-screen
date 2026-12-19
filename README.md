@@ -169,9 +169,13 @@ Next, [hide the splash from JS](#usage).
 
 Open your app in Xcode. If CocoaPods has already generated a workspace, open the `.xcworkspace`. The example assumes one window.
 
+**Already have LaunchScreen.storyboard?** If the installed `RNSplashScreen.h` includes `allowRedisplay:`, keep your static launch storyboard. Check its app target membership and select **Is Initial View Controller** on its entry scene. No matching Storyboard ID is required. Continue with Swift or Objective-C below.
+
+**Using an XIB (including 3.3.4 and earlier)**
+
 1. Copy `node_modules/react-native-splash-screen/examples/LaunchScreen.xib` into your app’s iOS source folder, next to the delegate. Keep an existing custom XIB if it already has one top-level view. On older packages, use **Download raw file** on the [LaunchScreen.xib example](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/LaunchScreen.xib).
 2. Add it to the app target in Xcode. Verify **Target Membership** and one entry under **Build Phases → Copy Bundle Resources**. Set **Launch Screen File** to `LaunchScreen`.
-3. If the target already includes `LaunchScreen.storyboard`, remove its target membership when switching to this XIB. A storyboard alone cannot be loaded by `showSplash`. Choose the Swift or Objective-C instructions below.
+3. When switching to the XIB, remove the same-named storyboard from the app target. If both resources exist, the library prefers the XIB.
 
 #### Swift setup
 
@@ -193,7 +197,7 @@ Continue with [JS](#usage). Skip the next section if you use Swift.
 
 #### Objective-C and Objective-C++ setup
 
-For RCTAppDelegate projects, import `RNSplashScreen.h` in AppDelegate.mm. Keep the module name and initial props. Replace the line that returns the superclass result with this code, using the single-view XIB above.
+For RCTAppDelegate projects, import `RNSplashScreen.h` in AppDelegate.mm. Keep the module name and initial props. Replace the line that returns the superclass result with this code, using the launch resource you selected above.
 
 ```objc
 BOOL ready = [super application:application didFinishLaunchingWithOptions:launchOptions];
@@ -205,7 +209,7 @@ return ready;
 
 If your app creates its own root view, pass it to `showSplash:inRootView:` after creating it. This path returns immediately. Call `hide()` when the first screen or an error screen is ready. Do not also call `[RNSplashScreen show]`.
 
-Legacy `show` waits inside the launch delegate. In 3.3.2 this can continue indefinitely if JS never hides the splash. In 3.3.3 the loop checks a two-second deadline, so a slow app may show its background earlier. The XIB overlay has no such time limit.
+Legacy `show` waits inside the launch delegate. In 3.3.2 this can continue indefinitely if JS never hides the splash. In 3.3.3 the loop checks a two-second deadline, so a slow app may show its background earlier. An overlay added with `showSplash` stays until you call `hide()` or JS fails to load.
 
 ## Usage
 
@@ -343,7 +347,21 @@ SplashScreen.show(this, R.style.SplashScreenTheme, false);
 | `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.x, use a [custom theme](#android-customization) without requesting fullscreen |
 | `SplashScreen.hide()` | JavaScript, once the first screen or a fallback is ready |
 
-JavaScript also exposes `show()`. Avoid calling it after native initialization. The iOS launch flow does not provide a general-purpose loading overlay.
+### Optional iOS redisplay
+
+The default setup is for launch only. To show the overlay again from JS, check that your installed header includes `allowRedisplay:` (unavailable in 3.3.4 and earlier). Replace the native presentation call above with the matching line below, install Pods and rebuild.
+
+```swift
+RNSplashScreen.showSplash("LaunchScreen", inRootView: window, allowRedisplay: true)
+```
+
+```objc
+[RNSplashScreen showSplash:@"LaunchScreen" inRootView:self.window allowRedisplay:YES];
+```
+
+Keep the initial `SplashScreen.hide()` when the first screen is ready. Later, call `SplashScreen.show()` in the foreground and pair it with `SplashScreen.hide()` in a `finally` block. One hide clears repeated shows.
+
+Only one host is active at a time. After switching windows, call the native method on the new host. Redisplay is ignored on hidden or detached hosts and outside the active key window. Pass the resource name without its extension. If the resource is missing, launch continues without an overlay.
 
 ## Testing
 
