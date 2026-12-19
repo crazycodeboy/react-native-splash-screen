@@ -1,0 +1,5 @@
+<resources>
+    <style name="LaunchTheme" parent="SplashScreen_SplashTheme">
+        <item name="android:colorBackground">#173F53</item>
+    </style>
+</resources>

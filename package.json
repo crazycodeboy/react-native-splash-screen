@@ -1,15 +1,16 @@
 {
   "name": "react-native-splash-screen",
-  "version": "3.2.0",
-  "description": "A splash screen for react-native, hide when application loaded ,it works on iOS and Android.",
+  "version": "3.3.4",
+  "description": "Keep the Android and iOS splash screen visible until the first React Native screen is ready.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "gradle -p tests/android test"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/crazycodeboy/react-native-splash-screen.git"
   },
+  "types": "index.d.ts",
   "keywords": [
     "react-native",
     "react-native-component",

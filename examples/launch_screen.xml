@@ -1,0 +1,9 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#14394C"
+    android:gravity="center"
+    android:text="Hello"
+    android:textColor="#F2F9F9"
+    android:textSize="32sp"
+    android:textStyle="bold" />

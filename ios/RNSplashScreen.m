@@ -11,7 +11,7 @@
 #import <React/RCTBridge.h>
 
 static bool waiting = true;
-static bool addedJsLoadErrorObserver = false;
+static const NSTimeInterval legacyWaitLimit = 2.0;
 static UIView* loadingView = nil;
 
 @implementation RNSplashScreen
@@ -20,19 +20,26 @@ static UIView* loadingView = nil;
 }
 RCT_EXPORT_MODULE(SplashScreen)
 
-+ (void)show {
-    if (!addedJsLoadErrorObserver) {
++ (void)observeLoadErrors {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
         [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(jsLoadError:) name:RCTJavaScriptDidFailToLoadNotification object:nil];
-        addedJsLoadErrorObserver = true;
-    }
+    });
+}
 
-    while (waiting) {
-        NSDate* later = [NSDate dateWithTimeIntervalSinceNow:0.1];
-        [[NSRunLoop mainRunLoop] runUntilDate:later];
++ (void)show {
+    [self observeLoadErrors];
+    // Legacy callers wait inside the launch delegate. If JS never starts,
+    // return control to UIKit instead of running this loop indefinitely.
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:legacyWaitLimit];
+    while (waiting && deadline.timeIntervalSinceNow > 0) {
+        [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
     }
+    waiting = false;
 }
 
 + (void)showSplash:(NSString*)splashScreen inRootView:(UIView*)rootView {
+    [self observeLoadErrors];
     if (!loadingView) {
         loadingView = [[[NSBundle mainBundle] loadNibNamed:splashScreen owner:self options:nil] objectAtIndex:0];
         CGRect frame = rootView.frame;
@@ -45,15 +52,19 @@ RCT_EXPORT_MODULE(SplashScreen)
 }
 
 + (void)hide {
-    if (waiting) {
+    if (![NSThread isMainThread]) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            waiting = false;
+            [self hide];
         });
-    } else {
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [loadingView removeFromSuperview];
-        });
+        return;
     }
+    waiting = false;
+    UIView *view = loadingView;
+    if (view == nil) return;
+    loadingView = nil;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [view removeFromSuperview];
+    });
 }
 
 + (void) jsLoadError:(NSNotification*)notification

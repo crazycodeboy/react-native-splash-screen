@@ -1,72 +1,36 @@
-/**
- * SplashScreen
- * 启动屏
- * from：http://www.devio.org
- * Author:CrazyCodeBoy
- * GitHub:https://github.com/crazycodeboy
- * Email:crazycodeboy@gmail.com
- * @flow
- */
-'use strict';
+import React, {useEffect, useState} from 'react';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
+import SplashScreen from 'react-native-splash-screen';
 
+export default function App() {
+  const [taps, setTaps] = useState(0);
 
-import React, {Component} from 'react';
-import {
-    StyleSheet,
-    View,
-    Text,
-    TouchableOpacity,
-    Linking,
-} from 'react-native'
-import SplashScreen from 'react-native-splash-screen'
+  // The native entry point already showed the splash. For an app with
+  // async startup, mount this screen (or an error screen) when ready.
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
 
-export default class example extends Component {
-
-    componentDidMount() {
-        SplashScreen.hide();
-    }
-
-
-    render() {
-        return (
-            <TouchableOpacity
-                style={styles.container}
-                onPress={(e)=> {
-                    Linking.openURL('http://www.devio.org/');
-                }}
-            >
-              <View >
-                <Text style={styles.item}>
-                  SplashScreen 启动屏
-                </Text>
-                <Text style={styles.item}>
-                  @：http://www.devio.org/
-                </Text>
-                <Text style={styles.item}>
-                  GitHub:https://github.com/crazycodeboy
-                </Text>
-                <Text style={styles.item}>
-                  Email:crazycodeboy@gmail.com
-                </Text>
-              </View>
-            </TouchableOpacity>
-        )
-    }
-
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Welcome home</Text>
+      <Text style={styles.detail}>Tap below to check that the splash is gone.</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Taps ${taps}`}
+        onPress={() => setTaps(count => count + 1)}
+        style={({pressed}) => [styles.button, pressed && styles.pressed]}>
+        <Text style={styles.label}>Taps {taps}</Text>
+      </Pressable>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#f3f2f2',
-        marginTop: 30
-    },
-    item: {
-        fontSize: 20,
-    },
-    line: {
-        flex: 1,
-        height: 0.3,
-        backgroundColor: 'darkgray',
-    },
-})
+  screen: {flex: 1, backgroundColor: '#F2F9F9', alignItems: 'center', justifyContent: 'center', padding: 24},
+  title: {color: '#14394C', fontSize: 32, fontWeight: '700'},
+  detail: {color: '#3C606A', fontSize: 16, textAlign: 'center', marginVertical: 18},
+  button: {backgroundColor: '#126D6C', borderRadius: 12, paddingVertical: 16, paddingHorizontal: 36},
+  pressed: {backgroundColor: '#14394C'},
+  label: {color: '#FFFFFF', fontWeight: '600', fontSize: 18},
+});
