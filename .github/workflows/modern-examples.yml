@@ -8,6 +8,7 @@ on:
       - 'examples/**'
       - 'android/**'
       - 'ios/**'
+      - 'src/specs/**'
       - 'index.js'
       - 'package.json'
       - '*.podspec'
@@ -26,8 +27,9 @@ jobs:
           - {react-native: '0.81.0', os: ubuntu-24.04}
           - {react-native: '0.89.0', os: ubuntu-24.04}
           # RN 0.81.0 depends on a version of fmt that fails on Xcode 26.
-          - {react-native: '0.81.0', os: macos-15}
-          - {react-native: '0.89.0', os: macos-26}
+          - {react-native: '0.81.0', os: macos-15, new-arch: '1'}
+          - {react-native: '0.81.0', os: macos-15, new-arch: '0'}
+          - {react-native: '0.89.0', os: macos-26, new-arch: '1'}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
@@ -64,6 +66,7 @@ jobs:
         if: runner.os == 'macOS'
         env:
           RN_VERSION: ${{ matrix.react-native }}
+          RCT_NEW_ARCH_ENABLED: ${{ matrix.new-arch }}
         run: |
           if [[ "$RN_VERSION" == "0.81.0" ]]; then
             export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer

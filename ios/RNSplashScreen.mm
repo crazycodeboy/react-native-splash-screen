@@ -23,6 +23,14 @@
 @implementation RNSSPresentation
 @end
 
+#if RCT_NEW_ARCH_ENABLED
+#import <rnsplashscreen/rnsplashscreen.h>
+
+// Keep the public header usable from Objective-C and Swift.
+@interface RNSplashScreen () <NativeSplashScreenSpec>
+@end
+#endif
+
 static bool waiting = true;
 static const NSTimeInterval legacyWaitLimit = 2.0;
 static char presentationKey;
@@ -48,6 +56,12 @@ static UIWindow *hostWindow(UIView *host) {
     return dispatch_get_main_queue();
 }
 RCT_EXPORT_MODULE(SplashScreen)
+
+#if RCT_NEW_ARCH_ENABLED
+- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const facebook::react::ObjCTurboModule::InitParams &)params {
+    return std::make_shared<facebook::react::NativeSplashScreenSpecJSI>(params);
+}
+#endif
 
 + (void)observeLoadErrors {
     static dispatch_once_t onceToken;
