@@ -7,6 +7,16 @@ node --input-type=module <<'NODE'
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
+// Instrument the disposable app's copy only. The JS fallback must not pass
+// this check if React Native never constructs the generated TurboModule.
+const turbo = process.env.RCT_NEW_ARCH_ENABLED !== '0';
+const impl = 'node_modules/react-native-splash-screen/ios/RNSplashScreen.mm';
+const native = readFileSync(impl, 'utf8');
+const factory = 'return std::make_shared<facebook::react::NativeSplashScreenSpecJSI>(params);';
+assert(native.includes(factory));
+writeFileSync(impl, native.replace(factory,
+  'setenv("RNSS_CODEGEN_PROBE", "yes", 1); ' + factory));
+
 const swift = ['SceneDelegate', 'AppDelegate'].map(name => 'ios/HelloWorld/' + name + '.swift').find(existsSync);
 let source = readFileSync(swift, 'utf8');
 // On a separate cold launch, enter the legacy method immediately before
@@ -42,6 +52,7 @@ writeFileSync(swift, source.replace(call, `
       if ProcessInfo.processInfo.arguments.contains("rnss-check-overlay") {
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
           precondition(overlay.superview == nil && window.rootViewController != nil)
+          precondition((getenv("RNSS_CODEGEN_PROBE") != nil) == ${turbo}, "Unexpected TurboModule registration")
           RNSSCheckOverlays(window) {
             let file = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-passed")
             try! Data("ok".utf8).write(to: file, options: .atomic)
@@ -55,7 +66,7 @@ assert(js.includes(press));
 const detail = 'Tap below to check that the splash is gone.';
 assert(js.includes(detail));
 writeFileSync('App.js', "import {AppState} from 'react-native';\n" + js.replace('SplashScreen.hide();',
-  'if (!global.nativeFabricUIManager) throw new Error("Expected Fabric");\n    SplashScreen.hide();')
+  `if (!!global.nativeFabricUIManager !== ${turbo}) throw new Error("Unexpected renderer");\n    SplashScreen.hide();`)
   .replace(detail, "{'Resumed ' + resumes}")
   .replace('  return (', `  const [resumes, setResumes] = useState(0);
   useEffect(() => {
@@ -94,8 +105,25 @@ printf '\n' >> Podfile
 cat "$tests/ui-tests.rb" >> Podfile
 # Keep each template's dependency defaults. The optional 0.81.0 prebuild
 # runs a copy command that fails during pod install on macOS 26.
-export RCT_NEW_ARCH_ENABLED=1
-pod install
+export RCT_NEW_ARCH_ENABLED="${RCT_NEW_ARCH_ENABLED:-1}"
+if [[ "$RN_VERSION" == 0.84.0 ]]; then
+  # Exercise the template default without forcing the architecture via env.
+  (unset RCT_NEW_ARCH_ENABLED && pod install)
+  installed=$(node -p 'require("../node_modules/react-native-splash-screen/package.json").version')
+  grep -F "react-native-splash-screen ($installed)" Podfile.lock
+else
+  pod install
+fi
+if [[ "$RCT_NEW_ARCH_ENABLED" == 0 ]]; then
+  # Also build the standalone project shipped for legacy manual linking.
+  xcodebuild -quiet -project ../node_modules/react-native-splash-screen/ios/SplashScreen.xcodeproj \
+    -target SplashScreen -configuration Release -sdk iphonesimulator \
+    ARCHS=arm64 IPHONEOS_DEPLOYMENT_TARGET=15.1 CLANG_CXX_LANGUAGE_STANDARD=c++20 \
+    HEADER_SEARCH_PATHS="$PWD/Pods/Headers/Public/React-Core $PWD/Pods/Headers/Public" \
+    CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/manual-products" OBJROOT="$RUNNER_TEMP/manual-objects"
+  test -s "$RUNNER_TEMP/manual-products/libSplashScreen.a"
+  echo "Manual iOS static library built against the legacy headers"
+fi
 udid=$(xcrun simctl list devices available -j | node -e '
   const devices = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
   const runtime = process.env.SIMULATOR_RUNTIME;
@@ -127,7 +155,12 @@ rm -f "$container/tmp/rnss-passed" "$container/Documents/rnss-wait" "$container/
 xcrun simctl launch --terminate-running-process --stderr="$RUNNER_TEMP/overlay.log" "$udid" "$bundle" rnss-check-overlay
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
-    echo "Fabric overlay, XIB priority, host replacement, delayed hide, load error and weak host checks passed"
+    echo "Launch overlay, XIB priority, host replacement, delayed hide, load error and weak host checks passed"
+    if [[ "$RCT_NEW_ARCH_ENABLED" == 1 ]]; then
+      echo "NativeSplashScreenSpecJSI factory confirmed in running app"
+    else
+      echo "Legacy bridge confirmed without TurboModule registration"
+    fi
     if [[ "$RN_VERSION" == "0.89.0" ]]; then
       xcrun simctl terminate "$udid" "$bundle"
       mkdir -p "$container/Documents"

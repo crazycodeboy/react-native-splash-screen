@@ -3,6 +3,24 @@ def safeExtGet(prop, fallback) {
 }
 
 apply plugin: 'com.android.library'
+// RN 0.82+ ignores the old architecture switch. Look in the app first,
+// then next to the library for workspaces with hoisted dependencies.
+def rnManifest = [
+    rootProject.file('../node_modules/react-native/package.json'),
+    file('../../react-native/package.json')
+].find { it.isFile() }
+def rnVersion = rnManifest ? new groovy.json.JsonSlurper().parse(rnManifest).version : null
+def parts = rnVersion?.tokenize('.')
+def newArchOnly = parts && parts.size() >= 2 && parts[0].isInteger() && parts[1].isInteger() &&
+        (parts[0].toInteger() > 0 || parts[1].toInteger() >= 82)
+def useCodegen = newArchOnly || project.findProperty('newArchEnabled')?.toString()?.toBoolean() == true
+if (useCodegen) {
+    apply plugin: 'com.facebook.react'
+    react {
+        libraryName = "rnsplashscreen"
+        codegenJavaPackageName = "org.devio.rn.splashscreen"
+    }
+}
 
 def DEFAULT_COMPILE_SDK_VERSION             = 26
 def DEFAULT_BUILD_TOOLS_VERSION             = "26.0.2"
@@ -10,6 +28,7 @@ def DEFAULT_TARGET_SDK_VERSION              = 26
 def DEFAULT_SUPPORT_LIB_VERSION             = "26.1.0"
 
 android {
+    sourceSets.main.java.srcDir(useCodegen ? 'src/newarch/java' : 'src/legacy/java')
     // Older Android Gradle plugins still read the package from AndroidManifest.xml.
     if (project.android.hasProperty('namespace')) {
         namespace 'org.devio.rn.splashscreen'
@@ -47,5 +66,5 @@ dependencies {
         def supportLibVersion = rootProject.hasProperty('supportLibVersion') ? rootProject.supportLibVersion : DEFAULT_SUPPORT_LIB_VERSION
         implementation "com.android.support:appcompat-v7:$supportLibVersion"
     }
-    implementation "com.facebook.react:react-native:+" // From node_modules
+    implementation(useCodegen ? 'com.facebook.react:react-android' : 'com.facebook.react:react-native:+')
 }

@@ -9,13 +9,25 @@ final class LaunchTests: XCTestCase {
         checkLaunch(redisplay: true)
     }
 
-    private func resume(_ app: XCUIApplication, count: Int) {
-        XCUIDevice.shared.press(.home)
-        let backgrounded = NSPredicate { _, _ in
-            app.state == .runningBackground || app.state == .runningBackgroundSuspended
+    private func enterBackground(_ app: XCUIApplication, count: Int) -> Bool {
+        // XCTest can miss the brief runningBackground state before suspension.
+        // Retry only a Home action that left the app in the foreground.
+        for attempt in 1...2 {
+            XCUIDevice.shared.press(.home)
+            if app.wait(for: .runningBackground, timeout: 10) { return true }
+            let state = app.state
+            if state == .runningBackgroundSuspended || state == .runningBackground { return true }
+            guard state == .runningForeground && attempt == 1 else {
+                XCTFail("Background transition \(count) failed on attempt \(attempt), state \(state.rawValue)")
+                return false
+            }
         }
-        let background = XCTNSPredicateExpectation(predicate: backgrounded, object: app)
-        wait(for: [background], timeout: 20)
+        return false
+    }
+
+    private func resume(_ app: XCUIApplication, count: Int) {
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "Not foreground before Home")
+        guard enterBackground(app, count: count) else { return }
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "App did not resume")
         // Foregrounding the process can precede React Native's active event.

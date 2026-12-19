@@ -13,6 +13,12 @@ const templates = new Map([
     delegate: 'AppDelegate.swift',
     start: 'launchOptions: launchOptions',
   }],
+  ['0.84.0', {
+    sha256: '76f2fe1b53836843369d6e58844928dbad8697ccf22e049b324e141f1e5d2d77',
+    gradle: '8fad3d78296ca518113f3d29016617c7f9367dc005f932bd9d93bf45ba46072b',
+    delegate: 'AppDelegate.swift',
+    start: 'launchOptions: launchOptions',
+  }],
   ['0.89.0', {
     sha256: 'ab41cf00c663d7332bbc5d1bcdc799056afa80fbad6dab6e11cc78374b3d02c0',
     gradle: '2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb',
@@ -24,7 +30,7 @@ const templates = new Map([
 const [output, version = '0.89.0'] = process.argv.slice(2);
 const template = templates.get(version);
 if (!output || !template) {
-  console.error('Usage: node examples/create.mjs <new-directory> [0.81.0|0.89.0]');
+  console.error('Usage: node examples/create.mjs <new-directory> [0.81.0|0.84.0|0.89.0]');
   process.exit(1);
 }
 const dest = resolve(output);
@@ -69,7 +75,7 @@ for (const name of Object.keys(pkg.devDependencies)) {
     delete pkg.devDependencies[name];
   }
 }
-// Exercise the files a user gets from npm on both React Native versions.
+// Exercise the files a user gets from npm on every React Native version.
 const args = ['pack', '--json', '--ignore-scripts', '--pack-destination', dest];
 const options = {cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8'};
 const npm = join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');

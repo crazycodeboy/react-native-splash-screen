@@ -36,6 +36,8 @@
 npm install react-native-splash-screen
 ```
 
+[3.5.0 migration guide](#upgrade) · New Architecture and legacy bridge
+
 [Android](#android-launch-layout) · [iOS](#ios) · [Expo](#native-setup) · [Run demo](#examples)
 
 ## How it works
@@ -185,7 +187,7 @@ Open your app in Xcode. If CocoaPods has already generated a workspace, open the
 #import "RNSplashScreen.h"
 ```
 
-2. Search the Swift files for `startReactNative(`. In RN 0.89.0 this is in `SceneDelegate.swift`, and in RN 0.81.0 it is in `AppDelegate.swift`. Insert this block immediately **after the closing parenthesis** of that call, before the method returns.
+2. Search the Swift files for `startReactNative(`. RN 0.89.0 uses `SceneDelegate.swift`. RN 0.81.0 and 0.84.0 use `AppDelegate.swift`. Insert this block immediately **after the closing parenthesis** of that call, before the method returns.
 
 ```swift
 if let window = window {
@@ -278,6 +280,23 @@ With 3.3.0, the dependency path can run through `react-native-splash-screen → 
 
 ## Upgrade
 
+### 3.5.0 · TurboModules and the legacy bridge
+
+**Upgrading from 3.4.0?** Keep your launch layout, native entry point and existing `show()` and `hide()` calls. The library now supplies a Codegen spec for the New Architecture. You can upgrade the library without switching your app’s architecture.
+
+1. Save your current dependency and lock files. From the app root, run `npm install --save-exact react-native-splash-screen@3.5.0` or pin the same version with your package manager.
+2. **Android** · Use your app’s existing React Native Gradle setup. Keep one package registration. If you use autolinking, remove any duplicate manual entry. On RN 0.81 the library follows `newArchEnabled`. [RN 0.82 and later](https://reactnative.dev/blog/2025/10/08/react-native-0.82) use the New Architecture even without that flag. Let Gradle generate the spec during the build.
+3. **iOS** · In `ios/`, run `pod install` (or `bundle exec pod install` with Bundler). Confirm the new version in `Podfile.lock`. Open the workspace. For legacy manual linking, keep the bundled Xcode project. If your project lists `RNSplashScreen.m` directly, replace that reference with `RNSplashScreen.mm`. Keep the same header. Use CocoaPods for Codegen.
+4. Rebuild the native app on both platforms. [Check cold start and taps after resume](#run-and-check). For iOS redisplay, check that one hide clears two shows. A JS-only update cannot install a native module.
+
+**Troubleshooting** · If `NativeSplashScreenSpec` or the generated iOS header is missing, check that `node_modules/react-native-splash-screen/src/specs/NativeSplashScreen.ts` is installed. Check the dependency in `npx react-native config`, then rerun the native build or Pod installation. If you use a custom Gradle layout, check that the app and the library resolve the same React Native installation.
+
+**Rollback** · Restore your previous manifest, lock files and any manual source references together. Run your locked install (for npm, `npm ci`), reinstall Pods if applicable, then rebuild the native app. For a 3.4.0 baseline you can also pin `react-native-splash-screen@3.4.0`.
+
+### 3.4.0 · iOS launch resources
+
+Keep an existing static storyboard with its initial controller, or use an XIB. The XIB wins when both names match. [Redisplay](#optional-ios-redisplay) is opt-in.
+
 ### 3.3.4 · Starter layouts in the npm package
 
 The Android XML and iOS XIB are available after installation. Existing apps can keep their own layouts and the same `show` and `hide` calls. The [example checks](https://github.com/crazycodeboy/react-native-splash-screen/pull/691/checks) exercise the packaged files on RN 0.81.0 and 0.89.0.
@@ -292,17 +311,14 @@ When upgrading, remove only patches covered by this release. If you use CocoaPod
 
 ## Compatibility
 
-These checks ran on emulators and simulators. The 3.3.4 examples used the packaged XML and XIB. The [3.3.3 release checks](https://github.com/crazycodeboy/react-native-splash-screen/releases/tag/v3.3.3) used the preceding npm release as a control on RN 0.81.0.
+The [3.5.0 checks](https://github.com/crazycodeboy/react-native-splash-screen/pull/697/checks) use Release builds on simulators and emulators. These are the configurations covered by CI. Older React Native versions in the peer range need separate app testing.
 
-| Environment | Library source | Result |
+| React Native | Android | iOS |
 | --- | --- | --- |
-| RN 0.89.0 · Fabric | 3.3.4 candidate | [Android taps and resume](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603196) · [iOS taps and overlay](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603400) |
-| RN 0.81.0 · Fabric | 3.3.4 candidate | [Android taps and resume](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603486) · [iOS taps and overlay](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49065769763/job/150927603479) |
-| RN 0.75.4 · Android 15 legacy | 3.3.3 checkout | [Cold launch, tap, resume and Activity recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49058586111/job/150904539467) |
-| RN 0.89.0 · Android 15 Fabric | 3.3.3 checkout | [Build, tap, resume and recreation passed](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903072556) |
-| RN 0.89.0 · iOS Fabric | 3.3.3 checkout | [Swift overlay removed. A separate launch without JS returned from legacy show in 2.050 s](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903116098) |
-| RN 0.81.0 · Android 15 Fabric | npm 3.3.2 | [A tap reached the app after two shows and one hide](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903110751) |
-| RN 0.81.0 · iOS 18.5 Fabric | npm 3.3.2 | [Swift AppDelegate attached the view and JS removed it](https://github.com/crazycodeboy/react-native-splash-screen/actions/runs/49056799119/job/150903073642) |
+| 0.89.0 | TurboModule | TurboModule · SceneDelegate |
+| 0.84.0 | Upgrade from 3.4.0 without the architecture flag | Upgrade Pods from 3.4.0 · AppDelegate |
+| 0.81.0 | Legacy and TurboModule | Legacy and TurboModule · AppDelegate |
+| 0.75.4 | Legacy | Untested |
 
 ## Android customization
 

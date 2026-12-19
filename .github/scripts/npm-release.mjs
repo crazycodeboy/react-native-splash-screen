@@ -39,14 +39,17 @@ export function checkRelease(candidate, approval, tagCommit, head, metadata) {
 
 // Review additions explicitly. Only the two starter layouts belong in npm
 // alongside the native sources, manual Xcode project and public entry points.
-const java = 'android/src/main/java/org/devio/rn/splashscreen/';
+const java = tree => 'android/src/' + tree + '/java/org/devio/rn/splashscreen/';
 export const releaseFiles = Object.freeze([
   'LICENSE', 'index.js', 'index.d.ts', 'package.json', 'README.md', 'README.zh.md',
   name + '.podspec', 'android/build.gradle', 'android/src/main/AndroidManifest.xml',
   'android/src/namespace/AndroidManifest.xml', 'android/src/main/res/values/refs.xml',
   'android/src/main/res/values/strings.xml', 'android/src/main/res/values/styles.xml',
-  java + 'SplashScreen.java', java + 'SplashScreenModule.java', java + 'SplashScreenReactPackage.java',
-  'ios/RNSplashScreen.h', 'ios/RNSplashScreen.m', 'ios/SplashScreen.xcodeproj/project.pbxproj',
+  java('main') + 'SplashScreen.java', 'src/specs/NativeSplashScreen.ts',
+  ...['legacy', 'newarch'].flatMap(tree => [
+    java(tree) + 'SplashScreenModule.java', java(tree) + 'SplashScreenReactPackage.java',
+  ]),
+  'ios/RNSplashScreen.h', 'ios/RNSplashScreen.mm', 'ios/SplashScreen.xcodeproj/project.pbxproj',
   'ios/SplashScreen.xcodeproj/project.xcworkspace/contents.xcworkspacedata',
   'examples/launch_screen.xml', 'examples/LaunchScreen.xib',
 ].sort());

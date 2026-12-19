@@ -1,6 +1,6 @@
 {
   "name": "react-native-splash-screen",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Keep the Android and iOS splash screen visible until the first React Native screen is ready.",
   "main": "index.js",
   "scripts": {
@@ -31,5 +31,13 @@
   "peerDependencies": {
     "react-native": ">=0.57.0"
   },
-  "homepage": "https://github.com/crazycodeboy/react-native-splash-screen#readme"
+  "homepage": "https://github.com/crazycodeboy/react-native-splash-screen#readme",
+  "codegenConfig": {
+    "name": "rnsplashscreen",
+    "type": "modules",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "org.devio.rn.splashscreen"
+    }
+  }
 }
