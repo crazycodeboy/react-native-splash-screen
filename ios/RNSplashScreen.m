@@ -14,6 +14,8 @@ static bool waiting = true;
 static const NSTimeInterval legacyWaitLimit = 2.0;
 static UIView* loadingView = nil;
 static UIViewController *loadingController = nil;
+static __weak UIView *redisplayHost = nil;
+static NSString *redisplayResource = nil;
 
 @implementation RNSplashScreen
 - (dispatch_queue_t)methodQueue{
@@ -40,9 +42,22 @@ RCT_EXPORT_MODULE(SplashScreen)
 }
 
 + (void)showSplash:(NSString*)splashScreen inRootView:(UIView*)rootView {
+    [self showSplash:splashScreen inRootView:rootView allowRedisplay:NO];
+}
+
++ (void)showSplash:(NSString*)splashScreen inRootView:(UIView*)rootView allowRedisplay:(BOOL)allowRedisplay {
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self showSplash:splashScreen inRootView:rootView allowRedisplay:allowRedisplay];
+        });
+        return;
+    }
     [self observeLoadErrors];
     waiting = false;
     if (!rootView || !splashScreen.length) return;
+    if (loadingView && loadingView.superview != rootView) [self hide];
+    redisplayHost = nil;
+    redisplayResource = nil;
     if (!loadingView) {
         NSBundle *bundle = [NSBundle mainBundle];
         // Preserve the existing XIB path when both resources share a name.
@@ -62,6 +77,10 @@ RCT_EXPORT_MODULE(SplashScreen)
     loadingView.frame = rootView.bounds;
     loadingView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [rootView addSubview:loadingView];
+    if (allowRedisplay) {
+        redisplayHost = rootView;
+        redisplayResource = [splashScreen copy];
+    }
 }
 
 + (void)hide {
@@ -95,7 +114,17 @@ RCT_EXPORT_METHOD(hide) {
 }
 
 RCT_EXPORT_METHOD(show) {
-    [RNSplashScreen show];
+    if (!redisplayResource) {
+        [RNSplashScreen show];
+        return;
+    }
+    UIView *host = redisplayHost;
+    UIWindow *window = [host isKindOfClass:[UIWindow class]] ? (UIWindow *)host : host.window;
+    if (loadingView || !window.isKeyWindow || window.hidden || host.hidden) return;
+    if (@available(iOS 13.0, *)) {
+        if (window.windowScene && window.windowScene.activationState != UISceneActivationStateForegroundActive) return;
+    }
+    [RNSplashScreen showSplash:redisplayResource inRootView:host allowRedisplay:YES];
 }
 
 @end
