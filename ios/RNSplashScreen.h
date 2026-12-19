@@ -11,6 +11,8 @@
 
 @interface RNSplashScreen : NSObject<RCTBridgeModule>
 + (void)showSplash:(NSString*)splashScreen inRootView:(UIView*)rootView;
+/// Opt in to JS show() on this host while its window is active.
++ (void)showSplash:(NSString*)splashScreen inRootView:(UIView*)rootView allowRedisplay:(BOOL)allowRedisplay;
 + (void)show;
 + (void)hide;
 @end

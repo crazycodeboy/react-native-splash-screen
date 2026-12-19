@@ -169,9 +169,13 @@ protected void onCreate(Bundle savedInstanceState) {
 
 在 Xcode 中打开应用工程。如果 CocoaPods 已生成 `.xcworkspace`，请打开它。以下示例适用于单窗口应用。
 
+**已有 LaunchScreen.storyboard？** 如果安装的 `RNSplashScreen.h` 包含 `allowRedisplay:`，可直接沿用启动 Storyboard。确认应用 target 已勾选该文件，入口控制器勾选 **Is Initial View Controller**，无需设置同名 Storyboard ID。保留静态启动画面，跳到下方 Swift 或 Objective-C 步骤。
+
+**使用 XIB（含 3.3.4 及更早版本）**
+
 1. 将 `node_modules/react-native-splash-screen/examples/LaunchScreen.xib` 复制到应用的 iOS 源码目录，与代理文件放在一起。已有单根视图的同名 XIB 时可沿用。旧版本可打开 [LaunchScreen.xib 示例](https://github.com/crazycodeboy/react-native-splash-screen/blob/v3.3.3/examples/LaunchScreen.xib)，点击 **Download raw file** 下载。
 2. 在 Xcode 中将文件加入应用 target。在 **Target Membership** 中勾选应用，确认 **Build Phases → Copy Bundle Resources** 里只有一条对应记录。将 **Launch Screen File** 设为 `LaunchScreen`。
-3. 如果应用已有 `LaunchScreen.storyboard`，切换到此 XIB 时取消旧文件的应用 target 勾选。`showSplash` 需要实际的 XIB 文件。下方 Swift 和 Objective-C 选一种即可。
+3. 切换到 XIB 时，取消同名 Storyboard 的应用 target 勾选。两者同时存在时，库优先加载 XIB。
 
 #### Swift 接入
 
@@ -193,7 +197,7 @@ if let window = window {
 
 #### Objective-C 与 Objective-C++ 接入
 
-使用 RCTAppDelegate 的项目可在 AppDelegate.mm 中导入 `RNSplashScreen.h`。保留模块名和初始属性等配置，将原来直接返回父类结果的那一行改为下面的代码。确保应用目标包含上文的单根视图 XIB。
+使用 RCTAppDelegate 的项目可在 AppDelegate.mm 中导入 `RNSplashScreen.h`。保留模块名和初始属性等配置，将原来直接返回父类结果的那一行改为下面的代码。确保应用目标包含上文选择的启动资源。
 
 ```objc
 BOOL ready = [super application:application didFinishLaunchingWithOptions:launchOptions];
@@ -205,7 +209,7 @@ return ready;
 
 如果你的项目自己创建根视图，请在创建后把它传给 `showSplash:inRootView:`。此方式不等待 JS，可在首屏或错误页准备好后调用 `hide()`。不要同时调用 `[RNSplashScreen show]`。
 
-旧版 `show` 会在启动回调里等待 JS。3.3.2 在没有收到隐藏信号时可能一直等待。从 3.3.3 起，这段等待限制在约两秒，启动较慢时可能先看到应用背景。这个限制不影响 XIB 方式。
+旧版 `show` 会在启动回调里等待 JS。3.3.2 在没有收到隐藏信号时可能一直等待。从 3.3.3 起，这段等待限制在约两秒，启动较慢时可能先看到应用背景。使用 `showSplash` 时，遮罩会保留到调用 `hide()` 或 JS 加载失败。
 
 ## 使用说明
 
@@ -345,7 +349,21 @@ SplashScreen.show(this, R.style.SplashScreenTheme, false);
 | `SplashScreen.show(this, R.style.SplashScreenTheme, false)` | Android 3.3.x 使用[自定义主题](#android-样式调整)，不主动请求全屏 |
 | `SplashScreen.hide()` | JavaScript 在首页或降级页准备好后调用 |
 
-JavaScript 也提供 `show()`。已有原生初始化时请避免重复调用。iOS 的启动流程不适合用来反复展示业务加载遮罩。
+### iOS 可选功能 · 再次显示启动图
+
+默认接入只显示一次。要让 JS 在启动后再次显示启动图，请先确认安装的头文件提供 `allowRedisplay:`（3.3.4 及更早版本不支持）。用以下调用替换上文的原生显示调用，重新安装 Pods 并重新构建应用。
+
+```swift
+RNSplashScreen.showSplash("LaunchScreen", inRootView: window, allowRedisplay: true)
+```
+
+```objc
+[RNSplashScreen showSplash:@"LaunchScreen" inRootView:self.window allowRedisplay:YES];
+```
+
+首次启动仍只需在首屏可用时调用 `SplashScreen.hide()`。之后在前台调用 `SplashScreen.show()`，并在操作结束时用 `finally` 调用 `SplashScreen.hide()`。重复显示只需隐藏一次。
+
+只支持一个活动宿主。切换窗口后，请在新宿主上重新调用原生方法。宿主已隐藏、已脱离窗口或窗口不在前台时，JS 重显不会生效。资源名不含扩展名。找不到资源时，应用继续启动，不添加遮罩。
 
 ## 测试
 

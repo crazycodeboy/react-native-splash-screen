@@ -30,23 +30,66 @@ const call = 'RNSplashScreen.showSplash("LaunchScreen", inRootView: window)';
 assert(source.includes(call));
 writeFileSync(swift, source.replace(call, `
       let before = window.subviews.count
-      ${call}
+      if ProcessInfo.processInfo.arguments.contains("rnss-repeat") {
+        RNSplashScreen.showSplash("MissingResource", inRootView: window)
+        precondition(window.subviews.count == before)
+        RNSplashScreen.showSplash("Repeat", inRootView: window, allowRedisplay: true)
+      } else {
+        ${call}
+      }
       precondition(window.subviews.count == before + 1)
       let overlay = window.subviews.last!
-      DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
-        precondition(overlay.superview == nil && window.rootViewController != nil)
-        guard ProcessInfo.processInfo.arguments.contains("rnss-check-overlay") else { return }
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-passed")
-        try! Data("ok".utf8).write(to: file, options: .atomic)
+      if ProcessInfo.processInfo.arguments.contains("rnss-check-overlay") {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+          precondition(overlay.superview == nil && window.rootViewController != nil)
+          RNSSCheckOverlays(window) {
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-passed")
+            try! Data("ok".utf8).write(to: file, options: .atomic)
+          }
+        }
       }`));
 const js = readFileSync('App.js', 'utf8');
 assert(js.includes('SplashScreen.hide();'));
-writeFileSync('App.js', js.replace('SplashScreen.hide();',
-  'if (!global.nativeFabricUIManager) throw new Error("Expected Fabric");\n    SplashScreen.hide();'));
+const press = 'onPress={() => setTaps(count => count + 1)}';
+assert(js.includes(press));
+const detail = 'Tap below to check that the splash is gone.';
+assert(js.includes(detail));
+writeFileSync('App.js', "import {AppState} from 'react-native';\n" + js.replace('SplashScreen.hide();',
+  'if (!global.nativeFabricUIManager) throw new Error("Expected Fabric");\n    SplashScreen.hide();')
+  .replace(detail, "{'Resumed ' + resumes}")
+  .replace('  return (', `  const [resumes, setResumes] = useState(0);
+  useEffect(() => {
+    let backgrounded = false;
+    const listener = AppState.addEventListener('change', state => {
+      if (state === 'background') backgrounded = true;
+      if (state === 'active' && backgrounded) {
+        backgrounded = false;
+        setResumes(count => count + 1);
+      }
+    });
+    return () => listener.remove();
+  }, []);
+  return (`)
+  .replace(press, `onPress={() => {
+          if (taps === 2) {
+            SplashScreen.show();
+            SplashScreen.show();
+            const subscription = AppState.addEventListener('change', state => {
+              if (state === 'active') {
+                subscription.remove();
+                SplashScreen.hide();
+              }
+            });
+          }
+          setTaps(count => count + 1);
+        }}`));
 NODE
 
 cd ios
-cp "$tests/LaunchTests.swift" .
+cp "$tests/LaunchTests.swift" "$tests/OverlayChecks.m" "$tests/Repeat.storyboard" .
+cp Repeat.storyboard Dual.storyboard
+cp HelloWorld/LaunchScreen.xib Dual.xib
+echo 'void RNSSCheckOverlays(UIWindow *window, void (^completion)(void));' >> HelloWorld/Bridging-Header.h
 printf '\n' >> Podfile
 cat "$tests/ui-tests.rb" >> Podfile
 # Keep each template's dependency defaults. The optional 0.81.0 prebuild
@@ -67,21 +110,24 @@ if ! xcodebuild test -workspace HelloWorld.xcworkspace -scheme LaunchTests -conf
   -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Launch.xcresult" \
   ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO -quiet; then
   xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Launch.xcresult" || true
+  xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/Launch.xcresult" || true
   exit 1
 fi
 xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Launch.xcresult" | node -e '
   const summary = JSON.parse(require("fs").readFileSync(0, "utf8"));
-  require("node:assert/strict").equal(summary.passedTests, 1);
-  console.log("iOS demo passed taps 0 -> 1 -> 2 on cold launch and resume")'
+  require("node:assert/strict").equal(summary.passedTests, 2);
+  console.log("XIB launch and storyboard redisplay passed on cold launch and resume")'
 app="$build/Build/Products/Release-iphonesimulator/HelloWorld.app"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
 container=$(xcrun simctl get_app_container "$udid" "$bundle" data)
-xcrun simctl launch --terminate-running-process "$udid" "$bundle" rnss-check-overlay
+test -n "$container" && test -d "$container" || exit 1
+rm -f "$container/tmp/rnss-passed" "$container/Documents/rnss-wait" "$container/Documents/rnss-elapsed"
+xcrun simctl launch --terminate-running-process --stderr="$RUNNER_TEMP/overlay.log" "$udid" "$bundle" rnss-check-overlay
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
-    echo "Release app launched, splash attached and removed on Fabric"
+    echo "Fabric overlay, XIB priority, host replacement, delayed hide, load error and weak host checks passed"
     if [[ "$RN_VERSION" == "0.89.0" ]]; then
       xcrun simctl terminate "$udid" "$bundle"
       mkdir -p "$container/Documents"
@@ -111,4 +157,5 @@ for attempt in {1..30}; do
   sleep 1
 done
 echo "The app did not confirm removal of its launch overlay" >&2
+grep -E 'Splash regression|Precondition failed|Fatal error|uncaught exception' "$RUNNER_TEMP/overlay.log" || true
 exit 1

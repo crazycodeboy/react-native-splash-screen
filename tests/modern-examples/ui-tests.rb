@@ -2,6 +2,10 @@
 post_integrate do
   project = Xcodeproj::Project.open('HelloWorld.xcodeproj')
   app = project.targets.find { |target| target.name == 'HelloWorld' }
+  %w[Repeat.storyboard Dual.storyboard Dual.xib].each do |resource|
+    app.resources_build_phase.add_file_reference(project.main_group.new_file(resource))
+  end
+  app.source_build_phase.add_file_reference(project.main_group.new_file('OverlayChecks.m'))
   tests = project.new_target(:ui_test_bundle, 'LaunchTests', :ios, '15.1')
   tests.add_dependency(app)
   tests.add_file_references([project.main_group.new_file('LaunchTests.swift')])
