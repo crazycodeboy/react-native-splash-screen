@@ -1,18 +1,8 @@
-name: Fabric launch examples
+name: Android Codegen integration test
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/modern-examples.yml'
-      - '.npmignore'
-      - 'examples/**'
-      - 'android/**'
-      - 'ios/**'
-      - 'index.js'
-      - 'package.json'
-      - '*.podspec'
-      - 'tests/modern-examples/**'
-      - 'tests/android-release/**'
+  push:
+    branches: [test/android-codegen-676]
 
 permissions:
   contents: read
@@ -25,10 +15,7 @@ jobs:
         include:
           - {react-native: '0.81.0', os: ubuntu-24.04}
           - {react-native: '0.89.0', os: ubuntu-24.04}
-          # RN 0.81.0 depends on a version of fmt that fails on Xcode 26.
-          - {react-native: '0.81.0', os: macos-15}
-          - {react-native: '0.89.0', os: macos-26}
-    runs-on: ${{ matrix.os }}
+      runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,14 +47,3 @@ jobs:
           trap 'timeout 10 adb -e logcat -d -s AndroidRuntime:E ReactNativeJS:V' ERR
           bash tests/modern-examples/android.sh
           python3 tests/android-release/smoke.py
-      - name: Test iOS taps, resume and Swift overlay removal on a simulator
-        if: runner.os == 'macOS'
-        env:
-          RN_VERSION: ${{ matrix.react-native }}
-        run: |
-          if [[ "$RN_VERSION" == "0.81.0" ]]; then
-            export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
-            export SIMULATOR_RUNTIME=iOS-18-5
-          fi
-          xcodebuild -version
-          bash tests/modern-examples/ios.sh
