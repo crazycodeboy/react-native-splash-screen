@@ -3,6 +3,12 @@ def safeExtGet(prop, fallback) {
 }
 
 apply plugin: 'com.android.library'
+apply plugin: 'com.facebook.react'
+
+react {
+    libraryName = "rnsplashscreen"
+    codegenJavaPackageName = "org.devio.rn.splashscreen"
+}
 
 def DEFAULT_COMPILE_SDK_VERSION             = 26
 def DEFAULT_BUILD_TOOLS_VERSION             = "26.0.2"
@@ -47,5 +53,5 @@ dependencies {
         def supportLibVersion = rootProject.hasProperty('supportLibVersion') ? rootProject.supportLibVersion : DEFAULT_SUPPORT_LIB_VERSION
         implementation "com.android.support:appcompat-v7:$supportLibVersion"
     }
-    implementation "com.facebook.react:react-native:+" // From node_modules
+    implementation "com.facebook.react:react-android"
 }

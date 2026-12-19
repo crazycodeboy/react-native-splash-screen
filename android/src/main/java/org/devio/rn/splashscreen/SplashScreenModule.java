@@ -1,7 +1,6 @@
 package org.devio.rn.splashscreen;
 
 import com.facebook.react.bridge.ReactApplicationContext;
-import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.module.annotations.ReactModule;
 
@@ -15,21 +14,15 @@ import com.facebook.react.module.annotations.ReactModule;
  */
 
 @ReactModule(name = SplashScreenModule.NAME)
-public class SplashScreenModule extends ReactContextBaseJavaModule {
-    public static final String NAME = "SplashScreen";
-
+public class SplashScreenModule extends NativeSplashScreenSpec {
     public SplashScreenModule(ReactApplicationContext reactContext) {
         super(reactContext);
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
     }
 
     /**
      * 打开启动屏
      */
+    @Override
     @ReactMethod
     public void show() {
         SplashScreen.show(getCurrentActivity());
@@ -38,6 +31,7 @@ public class SplashScreenModule extends ReactContextBaseJavaModule {
     /**
      * 关闭启动屏
      */
+    @Override
     @ReactMethod
     public void hide() {
         SplashScreen.hide(getCurrentActivity());

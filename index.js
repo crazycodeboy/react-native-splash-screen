@@ -9,6 +9,7 @@
  */
 'use strict';
 
-import { NativeModules } from 'react-native';
-export default NativeModules.SplashScreen;
+import NativeSplashScreen from './src/specs/NativeSplashScreen';
 
+if (!NativeSplashScreen) throw new Error('SplashScreen was not registered');
+export default NativeSplashScreen;
