@@ -30,23 +30,40 @@ const call = 'RNSplashScreen.showSplash("LaunchScreen", inRootView: window)';
 assert(source.includes(call));
 writeFileSync(swift, source.replace(call, `
       let before = window.subviews.count
-      ${call}
+      if ProcessInfo.processInfo.arguments.contains("rnss-repeat") {
+        RNSplashScreen.showSplash("MissingResource", inRootView: window)
+        precondition(window.subviews.count == before)
+        RNSplashScreen.showSplash("Repeat", inRootView: window, allowRedisplay: true)
+      } else {
+        ${call}
+      }
       precondition(window.subviews.count == before + 1)
       let overlay = window.subviews.last!
-      DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
-        precondition(overlay.superview == nil && window.rootViewController != nil)
-        guard ProcessInfo.processInfo.arguments.contains("rnss-check-overlay") else { return }
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-passed")
-        try! Data("ok".utf8).write(to: file, options: .atomic)
+      if ProcessInfo.processInfo.arguments.contains("rnss-check-overlay") {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+          precondition(overlay.superview == nil && window.rootViewController != nil)
+          let file = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-passed")
+          try! Data("ok".utf8).write(to: file, options: .atomic)
+        }
       }`));
 const js = readFileSync('App.js', 'utf8');
 assert(js.includes('SplashScreen.hide();'));
+const press = 'onPress={() => setTaps(count => count + 1)}';
+assert(js.includes(press));
 writeFileSync('App.js', js.replace('SplashScreen.hide();',
-  'if (!global.nativeFabricUIManager) throw new Error("Expected Fabric");\n    SplashScreen.hide();'));
+  'if (!global.nativeFabricUIManager) throw new Error("Expected Fabric");\n    SplashScreen.hide();')
+  .replace(press, `onPress={() => {
+          if (taps === 2) {
+            SplashScreen.show();
+            SplashScreen.show();
+            setTimeout(() => SplashScreen.hide(), 3000);
+          }
+          setTaps(count => count + 1);
+        }}`));
 NODE
 
 cd ios
-cp "$tests/LaunchTests.swift" .
+cp "$tests/LaunchTests.swift" "$tests/Repeat.storyboard" .
 printf '\n' >> Podfile
 cat "$tests/ui-tests.rb" >> Podfile
 # Keep each template's dependency defaults. The optional 0.81.0 prebuild
@@ -71,8 +88,8 @@ if ! xcodebuild test -workspace HelloWorld.xcworkspace -scheme LaunchTests -conf
 fi
 xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Launch.xcresult" | node -e '
   const summary = JSON.parse(require("fs").readFileSync(0, "utf8"));
-  require("node:assert/strict").equal(summary.passedTests, 1);
-  console.log("iOS demo passed taps 0 -> 1 -> 2 on cold launch and resume")'
+  require("node:assert/strict").equal(summary.passedTests, 2);
+  console.log("XIB launch and storyboard redisplay passed on cold launch and resume")'
 app="$build/Build/Products/Release-iphonesimulator/HelloWorld.app"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 xcrun simctl bootstatus "$udid" -b
