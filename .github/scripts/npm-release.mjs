@@ -49,7 +49,7 @@ export const releaseFiles = Object.freeze([
   ...['legacy', 'newarch'].flatMap(tree => [
     java(tree) + 'SplashScreenModule.java', java(tree) + 'SplashScreenReactPackage.java',
   ]),
-  'ios/RNSplashScreen.h', 'ios/RNSplashScreen.m', 'ios/SplashScreen.xcodeproj/project.pbxproj',
+  'ios/RNSplashScreen.h', 'ios/RNSplashScreen.mm', 'ios/SplashScreen.xcodeproj/project.pbxproj',
   'ios/SplashScreen.xcodeproj/project.xcworkspace/contents.xcworkspacedata',
   'examples/launch_screen.xml', 'examples/LaunchScreen.xib',
 ].sort());

@@ -7,6 +7,15 @@ node --input-type=module <<'NODE'
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
+// Instrument the disposable app's copy only. The JS fallback must not pass
+// this check if React Native never constructs the generated TurboModule.
+const impl = 'node_modules/react-native-splash-screen/ios/RNSplashScreen.mm';
+const native = readFileSync(impl, 'utf8');
+const factory = 'return std::make_shared<facebook::react::NativeSplashScreenSpecJSI>(params);';
+assert(native.includes(factory));
+writeFileSync(impl, native.replace(factory,
+  'setenv("RNSS_CODEGEN_PROBE", "yes", 1); ' + factory));
+
 const swift = ['SceneDelegate', 'AppDelegate'].map(name => 'ios/HelloWorld/' + name + '.swift').find(existsSync);
 let source = readFileSync(swift, 'utf8');
 // On a separate cold launch, enter the legacy method immediately before
@@ -36,6 +45,7 @@ writeFileSync(swift, source.replace(call, `
       DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
         precondition(overlay.superview == nil && window.rootViewController != nil)
         guard ProcessInfo.processInfo.arguments.contains("rnss-check-overlay") else { return }
+        precondition(getenv("RNSS_CODEGEN_PROBE") != nil, "TurboModule factory not called")
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("rnss-passed")
         try! Data("ok".utf8).write(to: file, options: .atomic)
       }`));
@@ -82,6 +92,7 @@ xcrun simctl launch --terminate-running-process "$udid" "$bundle" rnss-check-ove
 for attempt in {1..30}; do
   if [[ -f "$container/tmp/rnss-passed" ]]; then
     echo "Release app launched, splash attached and removed on Fabric"
+    echo "NativeSplashScreenSpecJSI factory confirmed in running app"
     if [[ "$RN_VERSION" == "0.89.0" ]]; then
       xcrun simctl terminate "$udid" "$bundle"
       mkdir -p "$container/Documents"
