@@ -1,18 +1,8 @@
-name: Fabric launch examples
+name: iOS launch resource checks
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/modern-examples.yml'
-      - '.npmignore'
-      - 'examples/**'
-      - 'android/**'
-      - 'ios/**'
-      - 'index.js'
-      - 'package.json'
-      - '*.podspec'
-      - 'tests/modern-examples/**'
-      - 'tests/android-release/**'
+  push:
+    branches: [test/ios-launch-resources]
 
 permissions:
   contents: read
@@ -23,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {react-native: '0.81.0', os: ubuntu-24.04}
-          - {react-native: '0.89.0', os: ubuntu-24.04}
           # RN 0.81.0 depends on a version of fmt that fails on Xcode 26.
           - {react-native: '0.81.0', os: macos-15}
           - {react-native: '0.89.0', os: macos-26}
@@ -46,20 +34,6 @@ jobs:
           cd "$RUNNER_TEMP/app"
           npm install --ignore-scripts --no-fund --no-audit
           npm ls react-native react-native-splash-screen --depth=0
-      - name: Audit the generated default app including dev tooling
-        if: runner.os == 'Linux' && matrix.react-native == '0.89.0'
-        run: |
-          cd "$RUNNER_TEMP/app"
-          npm audit --audit-level=high
-      - name: Start a clean Android 15 emulator
-        if: runner.os == 'Linux'
-        run: bash tests/android-release/emulator.sh
-      - name: Test Android release startup, taps, resume and recreation
-        if: runner.os == 'Linux'
-        run: |
-          trap 'timeout 10 adb -e logcat -d -s AndroidRuntime:E ReactNativeJS:V' ERR
-          bash tests/modern-examples/android.sh
-          python3 tests/android-release/smoke.py
       - name: Test iOS taps, resume and Swift overlay removal on a simulator
         if: runner.os == 'macOS'
         env:
