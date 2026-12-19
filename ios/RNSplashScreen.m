@@ -13,6 +13,7 @@
 static bool waiting = true;
 static const NSTimeInterval legacyWaitLimit = 2.0;
 static UIView* loadingView = nil;
+static UIViewController *loadingController = nil;
 
 @implementation RNSplashScreen
 - (dispatch_queue_t)methodQueue{
@@ -40,14 +41,26 @@ RCT_EXPORT_MODULE(SplashScreen)
 
 + (void)showSplash:(NSString*)splashScreen inRootView:(UIView*)rootView {
     [self observeLoadErrors];
-    if (!loadingView) {
-        loadingView = [[[NSBundle mainBundle] loadNibNamed:splashScreen owner:self options:nil] objectAtIndex:0];
-        CGRect frame = rootView.frame;
-        frame.origin = CGPointMake(0, 0);
-        loadingView.frame = frame;
-    }
     waiting = false;
-    
+    if (!rootView || !splashScreen.length) return;
+    if (!loadingView) {
+        NSBundle *bundle = [NSBundle mainBundle];
+        // Preserve the existing XIB path when both resources share a name.
+        if ([bundle pathForResource:splashScreen ofType:@"nib"]) {
+            id view = [bundle loadNibNamed:splashScreen owner:self options:nil].firstObject;
+            if ([view isKindOfClass:[UIView class]]) loadingView = view;
+        } else if ([bundle pathForResource:splashScreen ofType:@"storyboardc"]) {
+            UIStoryboard *storyboard = [UIStoryboard storyboardWithName:splashScreen bundle:bundle];
+            loadingController = [storyboard instantiateInitialViewController];
+            loadingView = loadingController.view;
+        }
+        if (!loadingView) {
+            loadingController = nil;
+            return;
+        }
+    }
+    loadingView.frame = rootView.bounds;
+    loadingView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [rootView addSubview:loadingView];
 }
 
@@ -61,9 +74,13 @@ RCT_EXPORT_MODULE(SplashScreen)
     waiting = false;
     UIView *view = loadingView;
     if (view == nil) return;
+    UIViewController *controller = loadingController;
+    loadingController = nil;
     loadingView = nil;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [view removeFromSuperview];
+        // Keep this presentation's controller alive until its own view is removed.
+        UIView *overlay = controller ? controller.view : view;
+        [overlay removeFromSuperview];
     });
 }
 
