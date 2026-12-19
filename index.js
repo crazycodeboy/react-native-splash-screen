@@ -9,7 +9,8 @@
  */
 'use strict';
 
-import NativeSplashScreen from './src/specs/NativeSplashScreen';
+import { NativeModules, TurboModuleRegistry } from 'react-native';
 
-if (!NativeSplashScreen) throw new Error('SplashScreen was not registered');
-export default NativeSplashScreen;
+// Keep the JS entry usable by hosts that predate TurboModuleRegistry.
+const nativeSplash = TurboModuleRegistry && TurboModuleRegistry.get('SplashScreen');
+export default nativeSplash || NativeModules.SplashScreen;

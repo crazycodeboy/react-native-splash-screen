@@ -2,7 +2,7 @@ name: Android release smoke test
 
 on:
   push:
-    branches: [master]
+    branches: [master, test/android-codegen-676]
     paths: &android_paths
       - '.github/workflows/android-release.yml'
       - '.npmignore'

@@ -15,6 +15,8 @@ build_and_install() (
 )
 
 build_and_install
+# A working interop fallback alone must not count as a Codegen pass.
+test -s "$app/node_modules/react-native-splash-screen/android/build/generated/source/codegen/java/org/devio/rn/splashscreen/NativeSplashScreenSpec.java"
 python3 tests/android-release/smoke.py --example
 
 cp tests/android-release/launch_screen.xml "$main/res/layout/"
