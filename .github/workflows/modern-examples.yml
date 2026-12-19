@@ -15,7 +15,7 @@ jobs:
         include:
           - {react-native: '0.81.0', os: ubuntu-24.04}
           - {react-native: '0.89.0', os: ubuntu-24.04}
-      runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
